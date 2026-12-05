@@ -1,0 +1,5 @@
+{
+  "ENV": "staging",
+  "API_BASE_URL": "https://staging.example.invalid",
+  "SENTRY_DSN": ""
+}

@@ -1,0 +1,14 @@
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - '**/*.g.dart'
+    - '**/*.freezed.dart'
+    - lib/l10n/gen/**
+
+linter:
+  rules:
+    # Application code, not a published package: doc comments are not mandatory.
+    public_member_api_docs: false

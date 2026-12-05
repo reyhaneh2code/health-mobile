@@ -1,0 +1,5 @@
+{
+  "ENV": "prod",
+  "API_BASE_URL": "https://example.invalid",
+  "SENTRY_DSN": ""
+}

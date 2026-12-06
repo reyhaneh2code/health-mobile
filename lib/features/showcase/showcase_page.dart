@@ -23,9 +23,7 @@ class ShowcasePage extends StatelessWidget {
             child: ListTile(
               leading: const Icon(Icons.event),
               title: Text(JalaliFormat.dateLong(now)),
-              subtitle: Text(
-                '${JalaliFormat.dateTime(now)} • $ago',
-              ),
+              subtitle: Text('${JalaliFormat.dateTime(now)} • $ago'),
               trailing: Text(Digits.toPersian(1234567)),
             ),
           ),

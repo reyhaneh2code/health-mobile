@@ -45,11 +45,7 @@ class EmptyView extends StatelessWidget {
 
 /// Error state with a retry button.
 class ErrorView extends StatelessWidget {
-  const ErrorView({
-    required this.message,
-    this.onRetry,
-    super.key,
-  });
+  const ErrorView({required this.message, this.onRetry, super.key});
 
   final String message;
   final VoidCallback? onRetry;

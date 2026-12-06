@@ -75,10 +75,8 @@ class ApiClient {
     String path,
     T Function(Map<String, dynamic> json) parse, {
     Map<String, dynamic>? query,
-  }) async => Paginated.fromJson(
-    unwrapData(await get(path, query: query)),
-    parse,
-  );
+  }) async =>
+      Paginated.fromJson(unwrapData(await get(path, query: query)), parse);
 
   Future<Object?> _send(Future<Response<Object?>> Function() call) async {
     try {

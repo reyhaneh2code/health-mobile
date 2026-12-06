@@ -146,6 +146,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       ),
                       validator: validatePassword,
                     ),
+                    if (ref.watch(sessionNoticeProvider)
+                        case final notice?) ...[
+                      const SizedBox(height: 16),
+                      Text(
+                        notice,
+                        key: const Key('sessionNotice'),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ],
                     if (_error != null) ...[
                       const SizedBox(height: 16),
                       Text(

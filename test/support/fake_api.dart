@@ -67,3 +67,16 @@ class FakeApi implements HttpClientAdapter {
   );
   return (client: client, api: api, store: store);
 }
+
+/// Like [makeFakeClient] but with a caller-supplied [api] and [store].
+({ApiClient client, FakeApi api, MemoryTokenStore store}) makeFakeClientWith(
+  FakeApi api,
+  MemoryTokenStore store,
+) {
+  final client = ApiClient(
+    baseUrl: 'http://fake.invalid',
+    tokenStore: store,
+    dio: Dio()..httpClientAdapter = api,
+  );
+  return (client: client, api: api, store: store);
+}

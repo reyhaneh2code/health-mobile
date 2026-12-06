@@ -27,6 +27,12 @@ class AuthRepository {
     }
     return token;
   }
+
+  /// `GET /api/user`: validates the stored token, returns the raw profile.
+  Future<Map<String, dynamic>> fetchUser() async {
+    final body = await _client.get('/api/user');
+    return body is Map<String, dynamic> ? body : <String, dynamic>{};
+  }
 }
 
 final authRepositoryProvider = Provider<AuthRepository>(

@@ -1,0 +1,2 @@
+Vazirmatn font, SIL Open Font License 1.1
+https://github.com/rastikerdar/vazirmatn

@@ -42,8 +42,7 @@ void main() {
   test('revoked token: 401 clears token and shows expiry notice', () async {
     final api = FakeApi()..on('GET', '/api/user', status: 401, body: {});
     final store = MemoryTokenStore('t');
-    final c = _make(api, store, addTearDown);
-    c.read(authControllerProvider);
+    final c = _make(api, store, addTearDown)..read(authControllerProvider);
     await _settle();
     expect(c.read(authControllerProvider), AuthStatus.signedOut);
     expect(await store.read(), isNull);
@@ -52,8 +51,8 @@ void main() {
 
   test('server error keeps the user signed in', () async {
     final api = FakeApi()..on('GET', '/api/user', status: 500, body: {});
-    final c = _make(api, MemoryTokenStore('t'), addTearDown);
-    c.read(authControllerProvider);
+    final c = _make(api, MemoryTokenStore('t'), addTearDown)
+      ..read(authControllerProvider);
     await _settle();
     expect(c.read(authControllerProvider), AuthStatus.signedIn);
   });
@@ -63,8 +62,7 @@ void main() {
       ..on('GET', '/api/user', body: {})
       ..on('GET', '/api/todos', status: 401, body: {});
     final store = MemoryTokenStore('t');
-    final c = _make(api, store, addTearDown);
-    c.read(authControllerProvider);
+    final c = _make(api, store, addTearDown)..read(authControllerProvider);
     await _settle();
     await expectLater(
       c.read(apiClientProvider).get('/api/todos'),
@@ -85,8 +83,8 @@ void main() {
 
   test('signIn clears the notice', () async {
     final api = FakeApi()..on('GET', '/api/user', status: 401, body: {});
-    final c = _make(api, MemoryTokenStore('t'), addTearDown);
-    c.read(authControllerProvider);
+    final c = _make(api, MemoryTokenStore('t'), addTearDown)
+      ..read(authControllerProvider);
     await _settle();
     await c.read(authControllerProvider.notifier).signIn('new');
     expect(c.read(sessionNoticeProvider), isNull);

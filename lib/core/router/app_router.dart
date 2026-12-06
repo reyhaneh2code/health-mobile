@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hdashboard/core/capabilities/capabilities_repository.dart';
 import 'package:hdashboard/core/router/app_module.dart';
 import 'package:hdashboard/features/auth/auth_controller.dart';
 import 'package:hdashboard/features/auth/login_page.dart';
@@ -38,20 +39,44 @@ String? redirectFor({required AuthStatus status, required Uri location}) {
   return null;
 }
 
+/// Sends the user home when [location] belongs to a module they may not use.
+String? hiddenModuleRedirect({
+  required Uri location,
+  required List<AppModule> allowed,
+}) {
+  for (final m in AppModule.values) {
+    final inside =
+        location.path == m.path || location.path.startsWith('${m.path}/');
+    if (inside && !allowed.contains(m)) return AppModule.home.path;
+  }
+  return null;
+}
+
 final routerProvider = Provider<GoRouter>((ref) {
-  final modules = ref.watch(allowedModulesProvider);
+  // The router is built once: every module has its branch, and capability
+  // changes only hide tabs (MainShell) and bounce hidden paths home, so the
+  // current location survives the post-login capability probe.
   final refresh = ValueNotifier<int>(0);
   ref
     ..listen(authControllerProvider, (_, _) => refresh.value++)
+    ..listen(capabilitiesProvider, (_, _) => refresh.value++)
     ..onDispose(refresh.dispose);
 
   final router = GoRouter(
     initialLocation: '/',
     refreshListenable: refresh,
-    redirect: (context, state) => redirectFor(
-      status: ref.read(authControllerProvider),
-      location: state.uri,
-    ),
+    redirect: (context, state) {
+      final status = ref.read(authControllerProvider);
+      final base = redirectFor(status: status, location: state.uri);
+      if (base != null || status != AuthStatus.signedIn) return base;
+      // Only enforce once the probe has answered, so a deep link is not
+      // lost while capabilities are still loading.
+      if (!ref.read(capabilitiesProvider).hasValue) return null;
+      return hiddenModuleRedirect(
+        location: state.uri,
+        allowed: ref.read(allowedModulesProvider),
+      );
+    },
     errorBuilder: (context, state) => NotFoundPage(location: state.uri.path),
     routes: [
       GoRoute(
@@ -66,8 +91,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) =>
-            MainShell(shell: shell, modules: modules),
-        branches: [for (final m in modules) _branch(m)],
+            MainShell(shell: shell, modules: ref.watch(allowedModulesProvider)),
+        branches: [for (final m in AppModule.values) _branch(m)],
       ),
     ],
   );

@@ -10,6 +10,12 @@ class MainShell extends StatelessWidget {
   final StatefulNavigationShell shell;
   final List<AppModule> modules;
 
+  /// Branches exist for every module; the bar shows only [modules].
+  int get _selected {
+    final i = modules.indexOf(AppModule.values[shell.currentIndex]);
+    return i < 0 ? 0 : i;
+  }
+
   @override
   Widget build(BuildContext context) {
     final atRoot = shell.currentIndex == 0;
@@ -21,9 +27,14 @@ class MainShell extends StatelessWidget {
       child: Scaffold(
         body: shell,
         bottomNavigationBar: NavigationBar(
-          selectedIndex: shell.currentIndex,
-          onDestinationSelected: (i) =>
-              shell.goBranch(i, initialLocation: i == shell.currentIndex),
+          selectedIndex: _selected,
+          onDestinationSelected: (i) {
+            final branch = AppModule.values.indexOf(modules[i]);
+            shell.goBranch(
+              branch,
+              initialLocation: branch == shell.currentIndex,
+            );
+          },
           destinations: [
             for (final m in modules)
               NavigationDestination(

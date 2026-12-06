@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hdashboard/core/config/server_url.dart';
 import 'package:hdashboard/core/network/providers.dart';
+import 'package:hdashboard/features/auth/auth_controller.dart';
 
 /// Persistent store of the chosen server address.
 final serverUrlStoreProvider = Provider<ServerUrlStore>(
@@ -28,7 +29,7 @@ class ServerUrlController extends Notifier<String> {
   /// [url] must already be normalized with [normalizeServerUrl].
   Future<void> change(String url) async {
     if (url == state) return;
-    await ref.read(tokenStoreProvider).clear();
+    await ref.read(authControllerProvider.notifier).signOut();
     await ref.read(serverUrlStoreProvider).write(url);
     ref.read(apiClientProvider).baseUrl = url;
     state = url;

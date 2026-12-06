@@ -1,10 +1,11 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hdashboard/core/config/app_config.dart';
+import 'package:hdashboard/core/router/app_router.dart';
 import 'package:hdashboard/core/theme/app_theme.dart';
-import 'package:hdashboard/features/showcase/showcase_page.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Root widget of the app. Router arrives in a later issue.
-class App extends StatelessWidget {
+/// Root widget of the app.
+class App extends ConsumerWidget {
   const App({required this.config, super.key});
 
   final AppConfig config;
@@ -12,8 +13,9 @@ class App extends StatelessWidget {
   static const locale = Locale('fa', 'IR');
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    return MaterialApp.router(
+      routerConfig: ref.watch(routerProvider),
       debugShowCheckedModeBanner: !config.isProd,
       title: 'داشبورد سلامت',
       locale: locale,
@@ -25,7 +27,6 @@ class App extends StatelessWidget {
       ),
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      home: ShowcasePage(envName: config.env.name),
     );
   }
 }

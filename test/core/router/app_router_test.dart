@@ -90,7 +90,7 @@ void main() {
   testWidgets('no token shows login', (tester) async {
     await tester.pumpWidget(app(MemoryTokenStore()));
     await tester.pumpAndSettle();
-    expect(find.text('صفحه ورود'), findsOneWidget);
+    expect(find.byKey(const Key('loginButton')), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
   });
 
@@ -122,7 +122,7 @@ void main() {
     );
     await container.read(authControllerProvider.notifier).signOut();
     await tester.pumpAndSettle();
-    expect(find.text('صفحه ورود'), findsOneWidget);
+    expect(find.byKey(const Key('loginButton')), findsOneWidget);
     await container.read(authControllerProvider.notifier).signIn('x');
     await tester.pumpAndSettle();
     expect(find.byType(NavigationBar), findsOneWidget);
@@ -154,17 +154,14 @@ void main() {
     await tester.pumpWidget(app(MemoryTokenStore()));
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(
-      tester.element(find.text('صفحه ورود')),
+      tester.element(find.byKey(const Key('loginButton'))),
     );
     container.read(routerProvider).go('/notifications');
     await tester.pumpAndSettle();
-    expect(find.text('صفحه ورود'), findsOneWidget);
+    expect(find.byKey(const Key('loginButton')), findsOneWidget);
     await container.read(authControllerProvider.notifier).signIn('x');
     await tester.pumpAndSettle();
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(
-      container.read(routerProvider).state.uri.path,
-      '/notifications',
-    );
+    expect(container.read(routerProvider).state.uri.path, '/notifications');
   });
 }

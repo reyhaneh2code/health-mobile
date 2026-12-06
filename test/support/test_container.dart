@@ -18,9 +18,7 @@ List<Override> testOverrides({
   MemoryTokenStore? store,
   List<Override> extra = const [],
 }) => [
-  tokenStoreProvider.overrideWithValue(
-    store ?? MemoryTokenStore(token),
-  ),
+  tokenStoreProvider.overrideWithValue(store ?? MemoryTokenStore(token)),
   initialServerUrlProvider.overrideWithValue('https://x.invalid'),
   ...extra,
 ];

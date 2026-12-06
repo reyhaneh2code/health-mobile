@@ -14,10 +14,7 @@ class PlaceholderPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        automaticallyImplyLeading: showBack,
-      ),
+      appBar: AppBar(title: Text(title), automaticallyImplyLeading: showBack),
       body: const Center(child: Text('به‌زودی')),
     );
   }

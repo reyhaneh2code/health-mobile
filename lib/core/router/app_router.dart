@@ -15,10 +15,7 @@ const splashPath = '/splash';
 const serverSettingsPath = '/server';
 
 /// Pure redirect rule, kept separate so it is easy to test.
-String? redirectFor({
-  required AuthStatus status,
-  required Uri location,
-}) {
+String? redirectFor({required AuthStatus status, required Uri location}) {
   final path = location.path;
   if (status == AuthStatus.unknown) {
     return path == splashPath ? null : splashPath;
@@ -59,9 +56,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: splashPath,
-        builder: (_, _) => const Scaffold(
-          body: Center(child: CircularProgressIndicator()),
-        ),
+        builder: (_, _) =>
+            const Scaffold(body: Center(child: CircularProgressIndicator())),
       ),
       GoRoute(path: loginPath, builder: (_, _) => const LoginPage()),
       GoRoute(

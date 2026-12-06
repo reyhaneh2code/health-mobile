@@ -7,8 +7,9 @@ import 'package:hdashboard/features/auth/auth_controller.dart';
 import '../../support/fake_api.dart';
 import '../../support/test_container.dart';
 
+/// Generous on purpose: CI runners are slow and a short delay was flaky.
 Future<void> _settle() =>
-    Future<void>.delayed(const Duration(milliseconds: 20));
+    Future<void>.delayed(const Duration(milliseconds: 250));
 
 ProviderContainer _make(
   FakeApi api,

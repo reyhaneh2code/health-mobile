@@ -28,6 +28,11 @@ class AuthRepository {
     return token;
   }
 
+  /// `POST /api/logout` (204): revokes only the current token.
+  Future<void> logout() async {
+    await _client.post('/api/logout');
+  }
+
   /// `GET /api/user`: validates the stored token, returns the raw profile.
   Future<Map<String, dynamic>> fetchUser() async {
     final body = await _client.get('/api/user');

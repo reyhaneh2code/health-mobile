@@ -90,4 +90,41 @@ void main() {
     expect(c.read(sessionNoticeProvider), isNull);
     expect(c.read(authControllerProvider), AuthStatus.signedIn);
   });
+
+  test(
+    'signOut posts logout, clears token, resets providers, no notice',
+    () async {
+      final api = FakeApi()
+        ..on('GET', '/api/user', body: {})
+        ..on('POST', '/api/logout', status: 204);
+      final store = MemoryTokenStore('t');
+      final c = _make(api, store, addTearDown)..read(authControllerProvider);
+      await _settle();
+      var builds = 0;
+      final scoped = Provider<int>((ref) => ++builds);
+      sessionScopedProviders.add(scoped);
+      addTearDown(sessionScopedProviders.clear);
+      c.read(scoped);
+      await c.read(authControllerProvider.notifier).signOut();
+      expect(api.requests.where((r) => r.path == '/api/logout'), hasLength(1));
+      expect(await store.read(), isNull);
+      expect(c.read(authControllerProvider), AuthStatus.signedOut);
+      expect(c.read(sessionNoticeProvider), isNull);
+      c.read(scoped);
+      expect(builds, 2);
+    },
+  );
+
+  test('signOut still clears locally when logout fails', () async {
+    final api = FakeApi()
+      ..on('GET', '/api/user', body: {})
+      ..on('POST', '/api/logout', status: 401, body: {});
+    final store = MemoryTokenStore('t');
+    final c = _make(api, store, addTearDown)..read(authControllerProvider);
+    await _settle();
+    await c.read(authControllerProvider.notifier).signOut();
+    expect(await store.read(), isNull);
+    expect(c.read(authControllerProvider), AuthStatus.signedOut);
+    expect(c.read(sessionNoticeProvider), isNull);
+  });
 }

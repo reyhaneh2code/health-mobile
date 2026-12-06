@@ -29,7 +29,7 @@ class ServerUrlController extends Notifier<String> {
   /// [url] must already be normalized with [normalizeServerUrl].
   Future<void> change(String url) async {
     if (url == state) return;
-    await ref.read(authControllerProvider.notifier).signOut();
+    await ref.read(authControllerProvider.notifier).signOut(remote: false);
     await ref.read(serverUrlStoreProvider).write(url);
     ref.read(apiClientProvider).baseUrl = url;
     state = url;

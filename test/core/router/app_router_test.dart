@@ -120,7 +120,9 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(NavigationBar)),
     );
-    await container.read(authControllerProvider.notifier).signOut();
+    await tester.runAsync(
+      () => container.read(authControllerProvider.notifier).signOut(),
+    );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('loginButton')), findsOneWidget);
     await container.read(authControllerProvider.notifier).signIn('x');

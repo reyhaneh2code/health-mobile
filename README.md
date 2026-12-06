@@ -34,3 +34,7 @@ flutter test
 ## امضا
 
 keystore و `key.properties` هرگز commit نمی‌شوند (`*.jks`، `*.keystore` در `.gitignore`).
+
+## CI
+
+workflow در `.github/workflows/ci.yml` روی هر push/PR: فرمت، تحلیل، تست با coverage، بررسی به‌روز بودن کد تولیدی و ساخت APK دیباگ (artifact). نسخه Flutter قفل روی 3.50.2 است.

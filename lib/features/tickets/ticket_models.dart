@@ -335,6 +335,26 @@ class TicketComment {
   /// Replies; only filled with `threaded=1` (max 10 per comment).
   final List<TicketComment> children;
 
+  /// A copy with a new reaction list (local, optimistic updates).
+  TicketComment copyWith({
+    List<Reaction>? reactions,
+    List<TicketComment>? children,
+    String? body,
+  }) => TicketComment(
+    id: id,
+    ticketId: ticketId,
+    parentId: parentId,
+    userId: userId,
+    body: body ?? this.body,
+    isSystem: isSystem,
+    systemEvent: systemEvent,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+    user: user,
+    reactions: reactions ?? this.reactions,
+    children: children ?? this.children,
+  );
+
   /// Reaction counts by emoji key.
   Map<String, int> get reactionCounts {
     final out = <String, int>{};

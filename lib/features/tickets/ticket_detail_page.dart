@@ -4,6 +4,7 @@ import 'package:hdashboard/core/i18n/jalali_format.dart';
 import 'package:hdashboard/core/network/api_failure.dart';
 import 'package:hdashboard/core/widgets/state_views.dart';
 import 'package:hdashboard/features/tickets/ticket_actions.dart';
+import 'package:hdashboard/features/tickets/ticket_comments.dart';
 import 'package:hdashboard/features/tickets/ticket_models.dart';
 import 'package:hdashboard/features/tickets/ticket_repository.dart';
 import 'package:hdashboard/features/tickets/tickets_page.dart';
@@ -158,14 +159,7 @@ class _Body extends StatelessWidget {
         const Divider(height: 32),
         Text('نظرات', style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
-        // The comments thread is built in #23.
-        Container(
-          key: const ValueKey('comments-slot'),
-          child: Text(
-            'نظرات به‌زودی اضافه می‌شود.',
-            style: theme.textTheme.bodySmall,
-          ),
-        ),
+        CommentsSection(ticketId: t.id),
       ],
     );
   }

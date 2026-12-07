@@ -5,6 +5,7 @@ import 'package:hdashboard/core/router/app_module.dart';
 import 'package:hdashboard/features/auth/auth_controller.dart';
 import 'package:hdashboard/features/auth/login_page.dart';
 import 'package:hdashboard/features/home/home_page.dart';
+import 'package:hdashboard/features/notifications/notifications_page.dart';
 import 'package:hdashboard/features/profile/profile_page.dart';
 import 'package:hdashboard/features/server/server_settings_page.dart';
 import 'package:hdashboard/features/shell/main_shell.dart';
@@ -109,6 +110,7 @@ StatefulShellBranch _branch(AppModule m) {
         builder: (_, _) => switch (m) {
           AppModule.home => const HomePage(),
           AppModule.more => const ProfilePage(),
+          AppModule.notifications => const NotificationsPage(),
           _ => PlaceholderPage(title: m.label),
         },
         routes: [

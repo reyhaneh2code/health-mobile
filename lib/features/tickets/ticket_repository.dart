@@ -5,6 +5,24 @@ import 'package:hdashboard/core/network/paginated.dart';
 import 'package:hdashboard/core/network/providers.dart';
 import 'package:hdashboard/features/tickets/ticket_models.dart';
 
+/// A user a ticket can be assigned to. Only an id and a display name; the
+/// national code is never shown.
+class AssigneeOption {
+  const AssigneeOption({required this.id, required this.name});
+
+  factory AssigneeOption.fromJson(Map<String, dynamic> json) {
+    final id = (json['id'] as num).toInt();
+    final name = (json['name'] ?? json['display_name'])?.toString().trim();
+    return AssigneeOption(
+      id: id,
+      name: (name == null || name.isEmpty) ? 'کاربر #$id' : name,
+    );
+  }
+
+  final int id;
+  final String name;
+}
+
 /// All ticket and comment endpoints. Writes need the `tickets:write` token
 /// ability and the matching permission; the server answers 403 otherwise.
 class TicketRepository {
@@ -121,6 +139,18 @@ class TicketRepository {
           data: {'assignee_id': assigneeId},
         ),
       );
+
+  /// Users a ticket may be assigned to: `GET /api/tickets/{id}/assignees`
+  /// (backend B3, #43). Until it ships the call fails with 404/403 and the
+  /// caller falls back to typing a user id.
+  Future<List<AssigneeOption>> assignees(int id) async {
+    final page = await _client.getPage<Map<String, dynamic>>(
+      '/api/tickets/$id/assignees',
+      (j) => j,
+      query: {'per_page': 100},
+    );
+    return page.items.map(AssigneeOption.fromJson).toList();
+  }
 
   /// `POST /api/tickets/{id}/accept` (assignee only).
   Future<TicketDetail> accept(int id) async =>

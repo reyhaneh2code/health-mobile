@@ -3,6 +3,7 @@ import 'package:hdashboard/core/i18n/digits.dart';
 import 'package:hdashboard/core/i18n/jalali_format.dart';
 import 'package:hdashboard/core/network/api_failure.dart';
 import 'package:hdashboard/core/widgets/state_views.dart';
+import 'package:hdashboard/features/tickets/ticket_actions.dart';
 import 'package:hdashboard/features/tickets/ticket_models.dart';
 import 'package:hdashboard/features/tickets/ticket_repository.dart';
 import 'package:hdashboard/features/tickets/tickets_page.dart';
@@ -104,6 +105,7 @@ class _Body extends StatelessWidget {
             ),
           ],
         ),
+        TicketActionsBar(ticket: t),
         const SizedBox(height: 8),
         _InfoRow(label: 'کد', value: t.ticketCode),
         if (t.unit != null) _InfoRow(label: 'واحد', value: t.unit!.name),

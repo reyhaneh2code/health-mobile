@@ -4,6 +4,7 @@ import 'package:hdashboard/core/i18n/jalali_format.dart';
 import 'package:hdashboard/core/network/api_failure.dart';
 import 'package:hdashboard/core/widgets/state_views.dart';
 import 'package:hdashboard/features/tickets/attachment_tile.dart';
+import 'package:hdashboard/features/tickets/attachment_upload.dart';
 import 'package:hdashboard/features/tickets/ticket_actions.dart';
 import 'package:hdashboard/features/tickets/ticket_comments.dart';
 import 'package:hdashboard/features/tickets/ticket_models.dart';
@@ -150,6 +151,21 @@ class _Body extends StatelessWidget {
         else
           for (final a in t.attachments)
             AttachmentTile(ticketId: t.id, attachment: a),
+        if (status?.isOpen ?? true) ...[
+          const SizedBox(height: 8),
+          AttachmentUploader(
+            ticketId: t.id,
+            existingCount: t.attachments.length,
+          ),
+        ] else
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              'افزودن پیوست به تیکت بسته‌شده ممکن نیست.',
+              key: const ValueKey('upload-closed'),
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
         const Divider(height: 32),
         Text('نظرات', style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),

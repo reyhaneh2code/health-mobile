@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hdashboard/core/network/api_client.dart';
 import 'package:hdashboard/core/network/api_failure.dart';
@@ -226,6 +227,28 @@ class TicketRepository {
     return raw is List
         ? raw.whereType<Map<String, dynamic>>().map(Reaction.fromJson).toList()
         : const [];
+  }
+
+  /// `POST /api/tickets/{id}/attachments` (multipart, field `file`;
+  /// backend B4, #44). Until it ships the server answers 404/405 and the
+  /// caller shows that uploading is not available yet.
+  Future<Attachment> uploadAttachment(
+    int ticketId, {
+    required String path,
+    required String fileName,
+    void Function(int sent, int total)? onProgress,
+    CancelToken? cancelToken,
+  }) async {
+    final form = FormData.fromMap({
+      'file': await MultipartFile.fromFile(path, filename: fileName),
+    });
+    final body = await _client.postForm(
+      '/api/tickets/$ticketId/attachments',
+      form,
+      onSendProgress: onProgress,
+      cancelToken: cancelToken,
+    );
+    return Attachment.fromJson(_object(body));
   }
 
   TicketDetail _detail(Object? body) => TicketDetail.fromJson(_object(body));

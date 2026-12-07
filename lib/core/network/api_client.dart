@@ -57,6 +57,22 @@ class ApiClient {
   Future<Object?> delete(String path, {Object? data}) =>
       _send(() => dio.delete<Object?>(path, data: data));
 
+  /// `POST` of a multipart form (attachment upload). [onSendProgress]
+  /// reports bytes sent / total; [cancelToken] aborts the request.
+  Future<Object?> postForm(
+    String path,
+    FormData data, {
+    void Function(int sent, int total)? onSendProgress,
+    CancelToken? cancelToken,
+  }) => _send(
+    () => dio.post<Object?>(
+      path,
+      data: data,
+      onSendProgress: onSendProgress,
+      cancelToken: cancelToken,
+    ),
+  );
+
   /// `GET` of a binary body (attachments). The response is never cached by
   /// this client; the server answers `no-store`.
   Future<Uint8List> getBytes(String path) async {

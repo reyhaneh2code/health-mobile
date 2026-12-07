@@ -11,6 +11,7 @@ import 'package:hdashboard/features/server/server_settings_page.dart';
 import 'package:hdashboard/features/shell/main_shell.dart';
 import 'package:hdashboard/features/shell/not_found_page.dart';
 import 'package:hdashboard/features/shell/placeholder_page.dart';
+import 'package:hdashboard/features/tickets/tickets_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 const loginPath = '/login';
@@ -111,6 +112,7 @@ StatefulShellBranch _branch(AppModule m) {
           AppModule.home => const HomePage(),
           AppModule.more => const ProfilePage(),
           AppModule.notifications => const NotificationsPage(),
+          AppModule.tickets => const TicketsPage(),
           _ => PlaceholderPage(title: m.label),
         },
         routes: [

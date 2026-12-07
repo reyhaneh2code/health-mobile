@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hdashboard/core/config/app_config.dart';
 import 'package:hdashboard/core/router/app_router.dart';
 import 'package:hdashboard/core/theme/app_theme.dart';
+import 'package:hdashboard/features/profile/theme_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Root widget of the app.
@@ -27,6 +28,7 @@ class App extends ConsumerWidget {
       ),
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
+      themeMode: ref.watch(themeModeProvider),
     );
   }
 }

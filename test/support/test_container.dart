@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:hdashboard/core/config/app_config.dart';
 import 'package:hdashboard/core/network/providers.dart';
 import 'package:hdashboard/core/storage/token_store.dart';
+import 'package:hdashboard/features/profile/profile_page.dart';
+import 'package:hdashboard/features/profile/theme_controller.dart';
 import 'package:hdashboard/features/server/server_url_controller.dart';
 
 const testConfig = AppConfig(
@@ -16,10 +18,15 @@ const testConfig = AppConfig(
 List<Override> testOverrides({
   String? token,
   MemoryTokenStore? store,
+  ThemeModeStore? themeStore,
   List<Override> extra = const [],
 }) => [
   tokenStoreProvider.overrideWithValue(store ?? MemoryTokenStore(token)),
   initialServerUrlProvider.overrideWithValue('https://x.invalid'),
+  themeModeStoreProvider.overrideWithValue(
+    themeStore ?? MemoryThemeModeStore(),
+  ),
+  appVersionProvider.overrideWith((ref) => '1.2.3+4'),
   ...extra,
 ];
 

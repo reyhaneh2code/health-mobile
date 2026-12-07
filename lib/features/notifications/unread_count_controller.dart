@@ -64,6 +64,15 @@ class UnreadCountController extends Notifier<int> {
     }
   }
 
+  /// Instant local reset (optimistic "read all"); confirm with [refresh].
+  void clearLocal() => state = 0;
+
+  /// Instant local decrement (optimistic mark-read); confirm with [refresh].
+  void decrementLocal([int n = 1]) => state = (state - n).clamp(0, 1 << 31);
+
+  /// Puts back [n] after a failed mark-read.
+  void restore([int n = 1]) => state = state + n;
+
   /// Instant local update after [n] notifications were read (#17/#18), then
   /// a confirming refresh.
   Future<void> markedRead([int n = 1]) async {

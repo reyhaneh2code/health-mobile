@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hdashboard/core/network/api_failure.dart';
 import 'package:hdashboard/features/notifications/notification_model.dart';
 import 'package:hdashboard/features/notifications/notifications_repository.dart';
+import 'package:hdashboard/features/notifications/unread_count_controller.dart';
 
 /// Accumulated pages of notifications.
 class NotificationsState {
@@ -67,6 +68,68 @@ class NotificationsController extends Notifier<NotificationsState> {
     } on ApiFailure catch (f) {
       state = state.copyWith(loading: false, error: f);
     }
+  }
+
+  /// Marks [n] read right away (optimistic) and rolls back if the server
+  /// refuses. Returns the failure, if any. Already-read items are skipped.
+  Future<ApiFailure?> markRead(AppNotification n) async {
+    final current = state.items.where((e) => e.id == n.id);
+    if (current.isEmpty || current.first.isRead) return null;
+    _setRead({n.id});
+    final unread = ref.read(unreadCountProvider.notifier)..decrementLocal();
+    try {
+      await ref.read(notificationsRepositoryProvider).markRead(n.id);
+      unawaited(unread.refresh());
+      return null;
+    } on ApiFailure catch (f) {
+      _setUnread({n.id});
+      unread.restore();
+      return _writeFailure(f);
+    }
+  }
+
+  /// Marks everything read (optimistic, rolled back on failure).
+  Future<ApiFailure?> markAllRead() async {
+    final before = state.items.where((e) => !e.isRead).map((e) => e.id).toSet();
+    _setRead(before);
+    final unread = ref.read(unreadCountProvider.notifier);
+    final oldCount = ref.read(unreadCountProvider);
+    unread.clearLocal();
+    try {
+      await ref.read(notificationsRepositoryProvider).markAllRead();
+      unawaited(unread.refresh());
+      return null;
+    } on ApiFailure catch (f) {
+      _setUnread(before);
+      unread.restore(oldCount);
+      return _writeFailure(f);
+    }
+  }
+
+  /// Old tokens (before h-dashboard#1002) lack the write ability: 403.
+  ApiFailure _writeFailure(ApiFailure f) {
+    if (f.kind != ApiFailureKind.forbidden) return f;
+    return ApiFailure(
+      kind: f.kind,
+      statusCode: f.statusCode,
+      serverMessage: f.serverMessage,
+      requestId: f.requestId,
+      message:
+          'نشست شما اجازه تغییر اعلان‌ها را ندارد؛ '
+          'یک بار خارج و دوباره وارد شوید.',
+    );
+  }
+
+  void _setRead(Set<String> ids) => _setFlag(ids, isRead: true);
+
+  void _setUnread(Set<String> ids) => _setFlag(ids, isRead: false);
+
+  void _setFlag(Set<String> ids, {required bool isRead}) {
+    state = state.copyWith(
+      items: state.items
+          .map((e) => ids.contains(e.id) ? e.copyWith(isRead: isRead) : e)
+          .toList(),
+    );
   }
 
   /// Loads the next page when scrolling near the end.

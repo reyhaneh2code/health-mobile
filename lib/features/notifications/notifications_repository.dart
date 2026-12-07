@@ -15,6 +15,16 @@ class NotificationsRepository {
     AppNotification.fromJson,
     query: {'page': page},
   );
+
+  /// `POST /api/notifications/{id}/read`.
+  Future<void> markRead(String id) async {
+    await _client.post('/api/notifications/$id/read');
+  }
+
+  /// `POST /api/notifications/read-all`.
+  Future<void> markAllRead() async {
+    await _client.post('/api/notifications/read-all');
+  }
 }
 
 final notificationsRepositoryProvider = Provider<NotificationsRepository>(

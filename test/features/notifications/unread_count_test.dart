@@ -14,10 +14,7 @@ const _path = '/api/notifications/unread-count';
 
 int _calls(FakeApi api) => api.requests.where((r) => r.path == _path).length;
 
-ProviderContainer _container(
-  FakeApi api, {
-  bool polling = false,
-}) {
+ProviderContainer _container(FakeApi api, {bool polling = false}) {
   final store = MemoryTokenStore('t');
   final c = ProviderContainer(
     overrides: [

@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hdashboard/core/i18n/jalali_format.dart';
 import 'package:hdashboard/core/widgets/state_views.dart';
+import 'package:hdashboard/features/notifications/notification_destination.dart';
 import 'package:hdashboard/features/notifications/notification_model.dart';
 import 'package:hdashboard/features/notifications/notifications_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,9 +43,34 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     final state = ref.watch(notificationsControllerProvider);
     final controller = ref.read(notificationsControllerProvider.notifier);
     return Scaffold(
-      appBar: AppBar(title: const Text('اعلان‌ها')),
+      appBar: AppBar(
+        title: const Text('اعلان‌ها'),
+        actions: [
+          IconButton(
+            key: const ValueKey('read-all'),
+            tooltip: 'خواندن همه',
+            icon: const Icon(Icons.done_all),
+            onPressed: state.items.any((e) => !e.isRead) ? _readAll : null,
+          ),
+        ],
+      ),
       body: _body(state, controller),
     );
+  }
+
+  Future<void> _readAll() async {
+    final failure = await ref
+        .read(notificationsControllerProvider.notifier)
+        .markAllRead();
+    if (failure != null && mounted) showErrorSnackBar(context, failure.message);
+  }
+
+  Future<void> _open(AppNotification n) async {
+    final destination = notificationDestination(n);
+    final read = ref.read(notificationsControllerProvider.notifier).markRead(n);
+    if (destination != null) context.go(destination);
+    final failure = await read;
+    if (failure != null && mounted) showErrorSnackBar(context, failure.message);
   }
 
   Widget _body(NotificationsState state, NotificationsController controller) {
@@ -80,7 +107,8 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
         separatorBuilder: (_, _) => const Divider(height: 1),
         itemBuilder: (context, i) {
           if (i == state.items.length) return _footer(state, controller);
-          return NotificationTile(notification: state.items[i]);
+          final n = state.items[i];
+          return NotificationTile(notification: n, onTap: () => _open(n));
         },
       ),
     );
@@ -105,10 +133,16 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
 }
 
 class NotificationTile extends StatelessWidget {
-  const NotificationTile({required this.notification, this.now, super.key});
+  const NotificationTile({
+    required this.notification,
+    this.now,
+    this.onTap,
+    super.key,
+  });
 
   final AppNotification notification;
   final DateTime? now;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -119,6 +153,7 @@ class NotificationTile extends StatelessWidget {
     final created = n.createdAt;
     return ListTile(
       key: ValueKey('notification-${n.id}'),
+      onTap: onTap,
       tileColor: n.isRead
           ? null
           : theme.colorScheme.primaryContainer.withValues(alpha: 0.35),

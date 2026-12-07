@@ -57,6 +57,23 @@ class ApiClient {
   Future<Object?> delete(String path, {Object? data}) =>
       _send(() => dio.delete<Object?>(path, data: data));
 
+  /// `GET` of a binary body (attachments). The response is never cached by
+  /// this client; the server answers `no-store`.
+  Future<Uint8List> getBytes(String path) async {
+    try {
+      final res = await dio.get<List<int>>(
+        path,
+        options: Options(
+          responseType: ResponseType.bytes,
+          headers: {'Accept': '*/*'},
+        ),
+      );
+      return Uint8List.fromList(res.data ?? const []);
+    } on DioException catch (e) {
+      throw mapDioException(e);
+    }
+  }
+
   /// `GET` of a single object, unwrapping `{success, data}`.
   Future<T> getOne<T>(
     String path,

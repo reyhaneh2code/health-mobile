@@ -3,6 +3,7 @@ import 'package:hdashboard/core/i18n/digits.dart';
 import 'package:hdashboard/core/i18n/jalali_format.dart';
 import 'package:hdashboard/core/network/api_failure.dart';
 import 'package:hdashboard/core/widgets/state_views.dart';
+import 'package:hdashboard/features/tickets/attachment_tile.dart';
 import 'package:hdashboard/features/tickets/ticket_actions.dart';
 import 'package:hdashboard/features/tickets/ticket_comments.dart';
 import 'package:hdashboard/features/tickets/ticket_models.dart';
@@ -144,18 +145,11 @@ class _Body extends StatelessWidget {
         const Divider(height: 32),
         Text('پیوست‌ها', style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
-        // Download/preview arrives with #24; the list itself is shown now.
         if (t.attachments.isEmpty)
           Text('پیوستی وجود ندارد.', style: theme.textTheme.bodySmall)
         else
           for (final a in t.attachments)
-            ListTile(
-              key: ValueKey('attachment-${a.id}'),
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.attach_file),
-              title: Text(a.fileName),
-              subtitle: Text(formatFileSize(a.fileSize)),
-            ),
+            AttachmentTile(ticketId: t.id, attachment: a),
         const Divider(height: 32),
         Text('نظرات', style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),

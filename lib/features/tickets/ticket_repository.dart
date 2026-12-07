@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hdashboard/core/network/api_client.dart';
+import 'package:hdashboard/core/network/api_failure.dart';
 import 'package:hdashboard/core/network/paginated.dart';
 import 'package:hdashboard/core/network/providers.dart';
 import 'package:hdashboard/features/tickets/ticket_models.dart';
@@ -31,6 +32,42 @@ class TicketRepository {
   /// `GET /api/tickets/{id}`.
   Future<TicketDetail> get(int id) =>
       _client.getOne('/api/tickets/$id', TicketDetail.fromJson);
+
+  /// Units a ticket may be sent to. Prefers `GET /api/tickets/target-units`
+  /// (backend B3, #43); until it ships (404/403) falls back to
+  /// `GET /api/units`, which only organization users may call, so a plain
+  /// `user` gets the original failure and the form offers a manual unit id.
+  Future<List<UnitRef>> targetUnits() async {
+    try {
+      return _units(
+        await _client.getPage('/api/tickets/target-units', _unitJson),
+      );
+    } on ApiFailure catch (e) {
+      if (e.kind != ApiFailureKind.notFound &&
+          e.kind != ApiFailureKind.forbidden) {
+        rethrow;
+      }
+      try {
+        return _units(
+          await _client.getPage(
+            '/api/units',
+            _unitJson,
+            query: {'per_page': 100},
+          ),
+        );
+      } on ApiFailure {
+        throw e;
+      }
+    }
+  }
+
+  static Map<String, dynamic> _unitJson(Map<String, dynamic> j) => j;
+
+  List<UnitRef> _units(Paginated<Map<String, dynamic>> page) => [
+    for (final j in page.items)
+      if (j['is_active'] != false && j['can_receive_tickets'] != false)
+        UnitRef.fromJson(j),
+  ];
 
   /// `POST /api/tickets`.
   Future<TicketDetail> create({

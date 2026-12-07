@@ -11,6 +11,7 @@ import 'package:hdashboard/features/server/server_settings_page.dart';
 import 'package:hdashboard/features/shell/main_shell.dart';
 import 'package:hdashboard/features/shell/not_found_page.dart';
 import 'package:hdashboard/features/shell/placeholder_page.dart';
+import 'package:hdashboard/features/tickets/new_ticket_page.dart';
 import 'package:hdashboard/features/tickets/ticket_detail_page.dart';
 import 'package:hdashboard/features/tickets/tickets_page.dart';
 import 'package:material_ui/material_ui.dart';
@@ -117,6 +118,8 @@ StatefulShellBranch _branch(AppModule m) {
           _ => PlaceholderPage(title: m.label),
         },
         routes: [
+          if (m == AppModule.tickets)
+            GoRoute(path: 'new', builder: (_, _) => const NewTicketPage()),
           if (m == AppModule.tickets)
             GoRoute(
               path: ':id',

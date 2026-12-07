@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hdashboard/core/capabilities/capabilities.dart';
+import 'package:hdashboard/core/capabilities/capabilities_repository.dart';
 import 'package:hdashboard/core/i18n/jalali_format.dart';
 import 'package:hdashboard/core/widgets/state_views.dart';
 import 'package:hdashboard/features/tickets/ticket_models.dart';
@@ -60,6 +62,14 @@ class _TicketsPageState extends ConsumerState<TicketsPage> {
     final controller = ref.read(ticketsListControllerProvider.notifier);
     return Scaffold(
       appBar: AppBar(title: const Text('تیکت‌ها')),
+      floatingActionButton:
+          ref.watch(currentCapabilitiesProvider).can(Capability.ticketsCreate)
+          ? FloatingActionButton.extended(
+              onPressed: () => context.go('/tickets/new'),
+              icon: const Icon(Icons.add),
+              label: const Text('تیکت جدید'),
+            )
+          : null,
       body: Column(
         children: [
           _Tabs(state: state, controller: controller),

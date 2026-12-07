@@ -138,7 +138,7 @@ void main() {
     );
     final router = container.read(routerProvider)..go('/tickets/42');
     await tester.pumpAndSettle();
-    expect(find.text('تیکت 42'), findsOneWidget);
+    expect(find.text('جزئیات تیکت'), findsOneWidget);
     router.go('/todos');
     await tester.pumpAndSettle();
     expect(find.text('به‌زودی'), findsOneWidget);

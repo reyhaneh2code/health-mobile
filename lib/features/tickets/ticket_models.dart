@@ -188,18 +188,51 @@ class TicketDetail extends Ticket {
       user: base.user,
       assignee: base.assignee,
       attachments: base.attachments,
-      activities: json['activities'] is List
-          ? (json['activities'] as List)
-                .whereType<Map<String, dynamic>>()
-                .toList()
-          : const [],
+      activities: _list(json['activities'], TicketActivity.fromJson),
     );
   }
 
   final String content;
 
-  /// Raw activity rows; their shape is not part of the contract.
-  final List<Map<String, dynamic>> activities;
+  /// Activity timeline (`task_activities` rows), oldest first as stored.
+  final List<TicketActivity> activities;
+}
+
+/// One row of a ticket's activity timeline. Only [id] and [action] are
+/// guaranteed; the rest is read defensively.
+class TicketActivity {
+  const TicketActivity({
+    required this.id,
+    required this.action,
+    this.description,
+    this.userId,
+    this.createdAt,
+  });
+
+  factory TicketActivity.fromJson(Map<String, dynamic> json) => TicketActivity(
+    id: _int(json['id']),
+    action: (json['action'] as String?) ?? '',
+    description: json['description'] as String?,
+    userId: json['user_id'] == null ? null : _int(json['user_id']),
+    createdAt: _date(json['created_at']),
+  );
+
+  final int id;
+  final String action;
+  final String? description;
+  final int? userId;
+  final DateTime? createdAt;
+
+  /// Persian label of [action]; unknown actions fall back to the raw value.
+  String get actionLabel => switch (action) {
+    'created' => 'ایجاد شد',
+    'forwarded' || 'assigned' => 'ارجاع شد',
+    'accepted' => 'پذیرفته شد',
+    'completed' => 'انجام شد',
+    'rejected' => 'رد شد',
+    '' => 'فعالیت',
+    _ => action,
+  };
 }
 
 /// `AttachmentResource`: `url` is the only supported download reference.

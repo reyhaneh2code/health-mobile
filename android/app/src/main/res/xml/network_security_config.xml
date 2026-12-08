@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The server address is entered by the user at runtime (internal IPs are
+  common), and Android cannot express CIDR ranges here. So cleartext is
+  permitted at the platform level and restricted in Dart instead:
+  isCleartextAllowed() (lib/core/config/server_url.dart) rejects http for any
+  non-internal host. User-installed CAs are not trusted.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

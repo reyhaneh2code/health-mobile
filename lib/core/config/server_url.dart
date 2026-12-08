@@ -30,6 +30,40 @@ String? normalizeServerUrl(String input) {
   ).toString();
 }
 
+/// Whether plain `http` may be used for [url].
+///
+/// `https` is always fine. `http` is accepted only for internal hosts
+/// (loopback, RFC 1918 / link-local IPv4, `.local`/`.lan`/`.internal` names or
+/// single-label names), because Android cannot restrict cleartext by CIDR in
+/// `network_security_config.xml` and the server address is chosen at runtime.
+bool isCleartextAllowed(String url) {
+  final uri = Uri.tryParse(url);
+  if (uri == null || uri.host.isEmpty) return false;
+  if (uri.scheme == 'https') return true;
+  if (uri.scheme != 'http') return false;
+  final host = uri.host.toLowerCase();
+  if (host == 'localhost') return true;
+  final parts = host.split('.');
+  if (parts.length == 4 && parts.every((p) => int.tryParse(p) != null)) {
+    final o = parts.map(int.parse).toList();
+    if (o.any((n) => n < 0 || n > 255)) return false;
+    return o[0] == 10 ||
+        o[0] == 127 ||
+        (o[0] == 172 && o[1] >= 16 && o[1] <= 31) ||
+        (o[0] == 192 && o[1] == 168) ||
+        (o[0] == 169 && o[1] == 254);
+  }
+  if (host.contains(':')) return host == '::1';
+  if (parts.length == 1) return true;
+  return const [
+    'local',
+    'lan',
+    'internal',
+    'home',
+    'corp',
+  ].contains(parts.last);
+}
+
 /// Persists the user-chosen server address.
 abstract class ServerUrlStore {
   Future<String?> read();

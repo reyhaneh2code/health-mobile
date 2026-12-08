@@ -35,10 +35,13 @@ class _ServerSettingsPageState extends ConsumerState<ServerSettingsPage> {
     setState(() {
       _error = url == null
           ? 'آدرس معتبر نیست؛ مثال: http://192.168.1.10:8000'
+          : !isCleartextAllowed(url)
+          ? 'برای آدرس بیرونی از https استفاده کنید؛ '
+                'http فقط برای شبکه داخلی مجاز است.'
           : null;
       _result = null;
     });
-    return url;
+    return url == null || !isCleartextAllowed(url) ? null : url;
   }
 
   Future<void> _test() async {

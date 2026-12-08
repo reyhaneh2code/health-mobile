@@ -7,6 +7,7 @@ import 'package:hdashboard/core/network/api_failure.dart';
 import 'package:hdashboard/core/widgets/state_views.dart';
 import 'package:hdashboard/features/hardware/hardware_controller.dart';
 import 'package:hdashboard/features/hardware/hardware_models.dart';
+import 'package:hdashboard/features/hardware/hardware_qr_dialog.dart';
 import 'package:hdashboard/features/hardware/hardware_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,7 +21,23 @@ class HardwareDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(hardwareDetailProvider(hardwareId));
     return Scaffold(
-      appBar: AppBar(title: Text(async.value?.pcName ?? 'جزئیات سخت‌افزار')),
+      appBar: AppBar(
+        title: Text(async.value?.pcName ?? 'جزئیات سخت‌افزار'),
+        actions: [
+          if (async.value != null)
+            IconButton(
+              tooltip: 'برچسب QR',
+              icon: const Icon(Icons.qr_code_2),
+              onPressed: () => unawaited(
+                showHardwareQr(
+                  context,
+                  id: async.value!.id,
+                  name: async.value!.pcName,
+                ),
+              ),
+            ),
+        ],
+      ),
       body: async.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(

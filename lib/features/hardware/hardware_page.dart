@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:hdashboard/core/i18n/digits.dart';
 import 'package:hdashboard/core/widgets/state_views.dart';
 import 'package:hdashboard/features/hardware/hardware_controller.dart';
+import 'package:hdashboard/features/hardware/hardware_label.dart';
 import 'package:hdashboard/features/hardware/hardware_models.dart';
+import 'package:hdashboard/features/hardware/hardware_scan_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Hardware list: stats, search, filters, infinite scroll (read-only).
@@ -48,12 +50,38 @@ class _HardwarePageState extends ConsumerState<HardwarePage> {
     });
   }
 
+  Future<void> _scan() async {
+    final result = await Navigator.of(context).push<ScanResult>(
+      MaterialPageRoute(builder: (_) => const HardwareScanPage()),
+    );
+    if (!mounted || result == null) return;
+    switch (result) {
+      case ScanHardwareId(:final id):
+        context.go('/more/hardware/$id');
+      case ScanSearch(:final query):
+        _search.text = query;
+        final f = ref.read(hardwareListControllerProvider).filter;
+        await ref
+            .read(hardwareListControllerProvider.notifier)
+            .setFilter(f.copyWith(search: query));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(hardwareListControllerProvider);
     final c = ref.read(hardwareListControllerProvider.notifier);
     return Scaffold(
-      appBar: AppBar(title: const Text('سخت‌افزار')),
+      appBar: AppBar(
+        title: const Text('سخت‌افزار'),
+        actions: [
+          IconButton(
+            tooltip: 'اسکن QR / بارکد',
+            icon: const Icon(Icons.qr_code_scanner),
+            onPressed: _scan,
+          ),
+        ],
+      ),
       body: Column(
         children: [
           const HardwareStatsCards(),

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hdashboard/core/i18n/jalali_format.dart';
 import 'package:hdashboard/features/auth/auth_controller.dart';
+import 'package:hdashboard/features/update/update_banner.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Asks for confirmation, then signs out. Returns once finished.
@@ -44,7 +45,14 @@ class HomePage extends ConsumerWidget {
           ),
         ],
       ),
-      body: Center(child: Text(JalaliFormat.dateLong(DateTime.now()))),
+      body: Column(
+        children: [
+          const UpdateBanner(),
+          Expanded(
+            child: Center(child: Text(JalaliFormat.dateLong(DateTime.now()))),
+          ),
+        ],
+      ),
     );
   }
 }

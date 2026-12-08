@@ -82,6 +82,20 @@ jobs:
             --build-name "${{ steps.ver.outputs.name }}" \
             --build-number "${{ steps.ver.outputs.code }}" \
             --obfuscate --split-debug-info=build/symbols
+      - name: Upload debug symbols to Sentry
+        # Optional: skipped unless SENTRY_AUTH_TOKEN is configured.
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
+          SENTRY_URL: ${{ secrets.SENTRY_URL }}
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "SENTRY_AUTH_TOKEN not set; skipping symbol upload"
+            exit 0
+          fi
+          [ -n "$SENTRY_URL" ] || unset SENTRY_URL
+          dart run sentry_dart_plugin --sentry-define=release=ir.abharhealth.hdashboard@${{ steps.ver.outputs.name }}+${{ steps.ver.outputs.code }} --sentry-define=dist=${{ steps.ver.outputs.code }} || echo "::warning::Sentry symbol upload failed"
       - name: Name artifacts
         run: |
           mkdir -p dist

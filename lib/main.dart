@@ -5,6 +5,7 @@ import 'package:hdashboard/core/config/app_config.dart';
 import 'package:hdashboard/core/config/server_url.dart';
 import 'package:hdashboard/core/network/api_client.dart';
 import 'package:hdashboard/core/storage/token_store.dart';
+import 'package:hdashboard/core/telemetry/crash_reporting.dart';
 import 'package:hdashboard/features/server/server_url_controller.dart';
 import 'package:hdashboard/features/tickets/attachment_service.dart';
 
@@ -20,10 +21,13 @@ Future<void> main() async {
   } on Object {
     // Best effort.
   }
-  runApp(
-    ProviderScope(
-      overrides: [initialServerUrlProvider.overrideWithValue(url)],
-      child: App(config: config),
+  await runWithCrashReporting(
+    config,
+    () => runApp(
+      ProviderScope(
+        overrides: [initialServerUrlProvider.overrideWithValue(url)],
+        child: App(config: config),
+      ),
     ),
   );
 }

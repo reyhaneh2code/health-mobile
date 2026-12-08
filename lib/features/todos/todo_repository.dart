@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hdashboard/core/network/api_client.dart';
+import 'package:hdashboard/core/network/paginated.dart';
 import 'package:hdashboard/core/network/providers.dart';
 import 'package:hdashboard/features/todos/todo_models.dart';
 import 'package:shamsi_date/shamsi_date.dart';
@@ -42,6 +43,68 @@ class TodoRepository {
       }
     }
     return _sorted(out);
+  }
+
+  static Map<String, dynamic> _body({
+    required String title,
+    required DateTime start,
+    DateTime? end,
+    bool? isCompleted,
+    int? unitId,
+  }) => {
+    'title': title.trim(),
+    'start_at': start.toUtc().toIso8601String(),
+    'end_at': end?.toUtc().toIso8601String(),
+    'is_completed': ?isCompleted,
+    'unit_id': ?unitId,
+  };
+
+  /// `POST /api/todos`. Without [unitId] the server uses the user's primary
+  /// unit.
+  Future<Todo> create({
+    required String title,
+    required DateTime start,
+    DateTime? end,
+    int? unitId,
+  }) async {
+    final res = await _client.post(
+      '/api/todos',
+      data: _body(title: title, start: start, end: end, unitId: unitId),
+    );
+    return _parseOne(res);
+  }
+
+  /// `PUT /api/todos/{id}`.
+  Future<Todo> update(
+    int id, {
+    required String title,
+    required DateTime start,
+    DateTime? end,
+    bool? isCompleted,
+  }) async {
+    final res = await _client.put(
+      '/api/todos/$id',
+      data: _body(
+        title: title,
+        start: start,
+        end: end,
+        isCompleted: isCompleted,
+      ),
+    );
+    return _parseOne(res);
+  }
+
+  /// `DELETE /api/todos/{id}`.
+  Future<void> delete(int id) async {
+    await _client.delete('/api/todos/$id');
+  }
+
+  Todo _parseOne(Object? res) {
+    final body = unwrapData(res);
+    final map = body is Map<String, dynamic> && body['data'] is Map
+        ? body['data'] as Map<String, dynamic>
+        : body! as Map<String, dynamic>;
+    return Todo.fromJson(map);
   }
 
   Future<List<Todo>> _all(Map<String, dynamic> filter) async {

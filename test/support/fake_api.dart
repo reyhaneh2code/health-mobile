@@ -7,11 +7,18 @@ import 'package:hdashboard/core/storage/token_store.dart';
 
 /// One request the fake server saw.
 class RecordedRequest {
-  const RecordedRequest(this.method, this.path, this.headers, this.query);
+  const RecordedRequest(
+    this.method,
+    this.path,
+    this.headers,
+    this.query, [
+    this.data,
+  ]);
   final String method;
   final String path;
   final Map<String, dynamic> headers;
   final Map<String, dynamic> query;
+  final Object? data;
 }
 
 /// Route-table HTTP adapter: `fake.on('GET', '/api/user', body: {...})`.
@@ -36,6 +43,7 @@ class FakeApi implements HttpClientAdapter {
         options.path,
         Map.of(options.headers),
         Map.of(options.queryParameters),
+        options.data,
       ),
     );
     final route = _routes['${options.method} ${options.path}'];

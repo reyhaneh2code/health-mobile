@@ -88,6 +88,40 @@ class TodosController extends Notifier<TodosState> {
     return refresh();
   }
 
+  /// Hides [todo] from the list right away (swipe to delete, before the
+  /// server call so the user can still undo).
+  void hide(Todo todo) {
+    state = state.copyWith(
+      items: [
+        for (final t in state.items)
+          if (t.id != todo.id) t,
+      ],
+    );
+  }
+
+  /// Puts back a hidden todo (undo).
+  void restore(Todo todo) {
+    final items = [...state.items, todo]
+      ..sort((a, b) {
+        final x = a.startAt;
+        final y = b.startAt;
+        if (x == null || y == null) return x == null ? 1 : -1;
+        return x.compareTo(y);
+      });
+    state = state.copyWith(items: items);
+  }
+
+  /// Deletes on the server; on failure the todo comes back and the error is
+  /// rethrown for the caller to show.
+  Future<void> commitDelete(Todo todo) async {
+    try {
+      await ref.read(todoRepositoryProvider).delete(todo.id);
+    } on ApiFailure {
+      restore(todo);
+      rethrow;
+    }
+  }
+
   Future<void> refresh() async {
     final gen = ++_generation;
     state = state.copyWith(loading: true, clearError: true);

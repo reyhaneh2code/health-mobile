@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hdashboard/core/i18n/digits.dart';
 import 'package:hdashboard/core/i18n/jalali_format.dart';
+import 'package:hdashboard/core/network/api_failure.dart';
 import 'package:hdashboard/core/widgets/state_views.dart';
+import 'package:hdashboard/features/todos/todo_form_page.dart';
 import 'package:hdashboard/features/todos/todo_models.dart';
 import 'package:hdashboard/features/todos/todos_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,6 +39,11 @@ class TodosPage extends ConsumerWidget {
         ? JalaliFormat.dateLong(state.day)
         : Digits.toPersian('${JalaliFormat.monthNames[j.month - 1]} ${j.year}');
     return Scaffold(
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'کار جدید',
+        onPressed: () => unawaited(openTodoForm(context, c, day: state.day)),
+        child: const Icon(Icons.add),
+      ),
       appBar: AppBar(
         title: const Text('کارها'),
         actions: [TextButton(onPressed: c.goToday, child: const Text('امروز'))],
@@ -105,7 +112,9 @@ class TodosPage extends ConsumerWidget {
     } else if (state.view == TodoView.day) {
       list = ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        children: [for (final t in state.items) TodoTile(todo: t)],
+        children: [
+          for (final t in state.items) TodoTile(todo: t, controller: c),
+        ],
       );
     } else {
       list = _MonthList(state: state, controller: c);
@@ -144,17 +153,86 @@ class _MonthList extends StatelessWidget {
             trailing: Text(Digits.toPersian('${byDay[d]!.length} کار')),
             onTap: () => unawaited(controller.goTo(d, view: TodoView.day)),
           ),
-          for (final t in byDay[d]!) TodoTile(todo: t),
+          for (final t in byDay[d]!) TodoTile(todo: t, controller: controller),
         ],
       ],
     );
   }
 }
 
+/// Opens the todo form; refreshes the list when something was saved.
+Future<void> openTodoForm(
+  BuildContext context,
+  TodosController c, {
+  Todo? todo,
+  DateTime? day,
+}) async {
+  final saved = await Navigator.of(context).push<bool>(
+    MaterialPageRoute(
+      builder: (_) => TodoFormPage(todo: todo, initialDay: day),
+    ),
+  );
+  if (saved ?? false) await c.refresh();
+}
+
 class TodoTile extends StatelessWidget {
-  const TodoTile({required this.todo, super.key});
+  const TodoTile({required this.todo, required this.controller, super.key});
 
   final Todo todo;
+  final TodosController controller;
+
+  Future<bool> _confirm(BuildContext context) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('حذف کار'),
+          content: Text('«${todo.title}» حذف شود؟'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('انصراف'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('حذف'),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+
+  /// Hides the todo, offers undo, and deletes on the server once the
+  /// SnackBar goes away without an undo.
+  void _delete(BuildContext context) {
+    final messenger = ScaffoldMessenger.of(context);
+    controller.hide(todo);
+    var undone = false;
+    messenger.clearSnackBars();
+    final bar = messenger.showSnackBar(
+      SnackBar(
+        content: const Text('کار حذف شد.'),
+        persist: false,
+        duration: const Duration(seconds: 5),
+        action: SnackBarAction(
+          label: 'بازگرداندن',
+          onPressed: () {
+            undone = true;
+            controller.restore(todo);
+          },
+        ),
+      ),
+    );
+    unawaited(
+      bar.closed.then((_) async {
+        if (undone) return;
+        try {
+          await controller.commitDelete(todo);
+        } on ApiFailure catch (e) {
+          messenger.showSnackBar(SnackBar(content: Text(e.message)));
+        }
+      }),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -163,19 +241,35 @@ class TodoTile extends StatelessWidget {
       todoTimeRange(todo),
       todo.unit?.name ?? '',
     ].where((s) => s.isNotEmpty);
-    return ListTile(
-      leading: Icon(
-        done ? Icons.check_circle : Icons.radio_button_unchecked,
-        color: done ? const Color(0xFF2E7D32) : null,
-        semanticLabel: done ? 'انجام شده' : 'انجام نشده',
+    return Dismissible(
+      key: ValueKey('todo-${todo.id}'),
+      background: ColoredBox(
+        color: Theme.of(context).colorScheme.errorContainer,
+        child: const Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: Icon(Icons.delete_outline),
+          ),
+        ),
       ),
-      title: Text(
-        todo.title,
-        style: done
-            ? const TextStyle(decoration: TextDecoration.lineThrough)
-            : null,
+      confirmDismiss: (_) => _confirm(context),
+      onDismissed: (_) => _delete(context),
+      child: ListTile(
+        onTap: () => unawaited(openTodoForm(context, controller, todo: todo)),
+        leading: Icon(
+          done ? Icons.check_circle : Icons.radio_button_unchecked,
+          color: done ? const Color(0xFF2E7D32) : null,
+          semanticLabel: done ? 'انجام شده' : 'انجام نشده',
+        ),
+        title: Text(
+          todo.title,
+          style: done
+              ? const TextStyle(decoration: TextDecoration.lineThrough)
+              : null,
+        ),
+        subtitle: parts.isEmpty ? null : Text(parts.join(' · ')),
       ),
-      subtitle: parts.isEmpty ? null : Text(parts.join(' · ')),
     );
   }
 }

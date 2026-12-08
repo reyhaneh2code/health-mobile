@@ -299,4 +299,38 @@ void main() {
     expect(api.requests.where((r) => r.method == 'DELETE'), hasLength(1));
     expect(find.text('کار 1'), findsNothing);
   });
+
+  testWidgets('toggle flips at once and reverts on failure', (tester) async {
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, now.day, 9).toIso8601String();
+    final api = FakeApi()
+      ..on('GET', '/api/todos', body: _page([_todo(5, start)]))
+      ..on(
+        'POST',
+        '/api/todos/5/toggle-complete',
+        body: {'success': true, 'data': _todo(5, start, done: true)},
+      );
+    final c = _container(api);
+    addTearDown(c.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: c,
+        child: const MaterialApp(home: TodosPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.check_circle), findsNothing);
+    await tester.tap(find.byIcon(Icons.radio_button_unchecked));
+    await tester.pump();
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(api.requests.last.path, '/api/todos/5/toggle-complete');
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+
+    api.on('POST', '/api/todos/5/toggle-complete', status: 500, body: {});
+    await tester.tap(find.byIcon(Icons.check_circle));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    expect(find.byType(SnackBar), findsOneWidget);
+  });
 }

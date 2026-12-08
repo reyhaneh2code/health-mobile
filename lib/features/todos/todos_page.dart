@@ -234,6 +234,15 @@ class TodoTile extends StatelessWidget {
     );
   }
 
+  Future<void> _toggle(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await controller.toggle(todo);
+    } on ApiFailure catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final done = todo.isCompleted;
@@ -257,10 +266,14 @@ class TodoTile extends StatelessWidget {
       onDismissed: (_) => _delete(context),
       child: ListTile(
         onTap: () => unawaited(openTodoForm(context, controller, todo: todo)),
-        leading: Icon(
-          done ? Icons.check_circle : Icons.radio_button_unchecked,
-          color: done ? const Color(0xFF2E7D32) : null,
-          semanticLabel: done ? 'انجام شده' : 'انجام نشده',
+        leading: IconButton(
+          tooltip: done ? 'علامت‌گذاری به‌عنوان انجام‌نشده' : 'انجام شد',
+          onPressed: () => unawaited(_toggle(context)),
+          icon: Icon(
+            done ? Icons.check_circle : Icons.radio_button_unchecked,
+            color: done ? const Color(0xFF2E7D32) : null,
+            semanticLabel: done ? 'انجام شده' : 'انجام نشده',
+          ),
         ),
         title: Text(
           todo.title,

@@ -137,9 +137,8 @@ class _AttachmentUploaderState extends ConsumerState<AttachmentUploader> {
 
   void _toast(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _pick(Future<List<PickedAttachment>> Function() source) async {

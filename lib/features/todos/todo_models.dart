@@ -29,6 +29,16 @@ class Todo {
   final DateTime? startAt;
   final DateTime? endAt;
   final UnitRef? unit;
+
+  /// Copy with a different completion state.
+  Todo withCompleted({required bool completed}) => Todo(
+    id: id,
+    title: title,
+    isCompleted: completed,
+    startAt: startAt,
+    endAt: endAt,
+    unit: unit,
+  );
 }
 
 DateTime? _date(Object? v) => v is String ? DateTime.tryParse(v) : null;

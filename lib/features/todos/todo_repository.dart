@@ -94,6 +94,10 @@ class TodoRepository {
     return _parseOne(res);
   }
 
+  /// `POST /api/todos/{id}/toggle-complete`; returns the server's todo.
+  Future<Todo> toggleComplete(int id) async =>
+      _parseOne(await _client.post('/api/todos/$id/toggle-complete'));
+
   /// `DELETE /api/todos/{id}`.
   Future<void> delete(int id) async {
     await _client.delete('/api/todos/$id');

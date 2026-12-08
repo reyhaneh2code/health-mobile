@@ -108,11 +108,8 @@ void main() {
         'data': {'id': 9, 'file_name': 'p.png', 'file_size': 3, 'url': 'u'},
       },
     );
-    final a = await TicketRepository(c.client).uploadAttachment(
-      11,
-      path: f.path,
-      fileName: 'p.png',
-    );
+    final a = await TicketRepository(c.client)
+        .uploadAttachment(11, path: f.path, fileName: 'p.png');
     expect(a.id, 9);
     expect(c.api.requests.single.method, 'POST');
     expect(

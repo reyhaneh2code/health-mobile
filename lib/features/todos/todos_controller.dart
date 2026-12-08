@@ -111,6 +111,30 @@ class TodosController extends Notifier<TodosState> {
     state = state.copyWith(items: items);
   }
 
+  void _replace(Todo todo) {
+    state = state.copyWith(
+      items: [
+        for (final t in state.items)
+          if (t.id == todo.id) todo else t,
+      ],
+    );
+  }
+
+  /// Flips completion at once, then confirms with the server. On failure the
+  /// previous state is restored and the error rethrown for the caller.
+  Future<void> toggle(Todo todo) async {
+    _replace(todo.withCompleted(completed: !todo.isCompleted));
+    try {
+      final saved = await ref
+          .read(todoRepositoryProvider)
+          .toggleComplete(todo.id);
+      _replace(saved);
+    } on ApiFailure {
+      _replace(todo);
+      rethrow;
+    }
+  }
+
   /// Deletes on the server; on failure the todo comes back and the error is
   /// rethrown for the caller to show.
   Future<void> commitDelete(Todo todo) async {

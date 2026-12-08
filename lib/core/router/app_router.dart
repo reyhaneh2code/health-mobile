@@ -10,10 +10,10 @@ import 'package:hdashboard/features/profile/profile_page.dart';
 import 'package:hdashboard/features/server/server_settings_page.dart';
 import 'package:hdashboard/features/shell/main_shell.dart';
 import 'package:hdashboard/features/shell/not_found_page.dart';
-import 'package:hdashboard/features/shell/placeholder_page.dart';
 import 'package:hdashboard/features/tickets/new_ticket_page.dart';
 import 'package:hdashboard/features/tickets/ticket_detail_page.dart';
 import 'package:hdashboard/features/tickets/tickets_page.dart';
+import 'package:hdashboard/features/todos/todos_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 const loginPath = '/login';
@@ -115,7 +115,7 @@ StatefulShellBranch _branch(AppModule m) {
           AppModule.more => const ProfilePage(),
           AppModule.notifications => const NotificationsPage(),
           AppModule.tickets => const TicketsPage(),
-          _ => PlaceholderPage(title: m.label),
+          AppModule.todos => const TodosPage(),
         },
         routes: [
           if (m == AppModule.tickets)

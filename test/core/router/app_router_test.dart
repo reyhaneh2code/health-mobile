@@ -141,7 +141,7 @@ void main() {
     expect(find.text('جزئیات تیکت'), findsOneWidget);
     router.go('/todos');
     await tester.pumpAndSettle();
-    expect(find.text('به‌زودی'), findsOneWidget);
+    expect(find.text('امروز'), findsOneWidget);
     router.go('/nope');
     await tester.pumpAndSettle();
     expect(find.text('صفحه پیدا نشد'), findsOneWidget);

@@ -1,0 +1,85 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hdashboard/core/network/api_client.dart';
+import 'package:hdashboard/core/network/providers.dart';
+import 'package:hdashboard/features/todos/todo_models.dart';
+import 'package:shamsi_date/shamsi_date.dart';
+
+/// Reads `GET /api/todos` (needs the `calendar` permission).
+class TodoRepository {
+  TodoRepository(this._client);
+
+  final ApiClient _client;
+
+  static String _ymd(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+
+  /// Todos starting on [day] (server filter `date`).
+  Future<List<Todo>> forDay(DateTime day) =>
+      _all({'date': _ymd(day)}).then(_sorted);
+
+  /// Todos of one Jalali month.
+  ///
+  /// The API filters by Gregorian `month`+`year`, and a Jalali month spans two
+  /// of those, so this sends one request per Gregorian month it touches and
+  /// keeps only the todos whose local start date is inside the Jalali month.
+  /// Backend B10 (#50) will replace this with a single ranged request.
+  Future<List<Todo>> forJalaliMonth(int year, int month) async {
+    final range = jalaliMonthRange(year, month);
+    final months = <(int, int)>{
+      (range.start.year, range.start.month),
+      (range.end.year, range.end.month),
+    };
+    final seen = <int>{};
+    final out = <Todo>[];
+    for (final (y, m) in months) {
+      for (final t in await _all({'month': m, 'year': y})) {
+        final s = t.startAt?.toLocal();
+        if (s == null || !seen.add(t.id)) continue;
+        final d = DateTime(s.year, s.month, s.day);
+        if (!d.isBefore(range.start) && !d.isAfter(range.end)) out.add(t);
+      }
+    }
+    return _sorted(out);
+  }
+
+  Future<List<Todo>> _all(Map<String, dynamic> filter) async {
+    final out = <Todo>[];
+    var page = 1;
+    while (true) {
+      final p = await _client.getPage(
+        '/api/todos',
+        Todo.fromJson,
+        query: {...filter, 'per_page': 100, 'page': page},
+      );
+      out.addAll(p.items);
+      if (!p.hasMore || page >= 20) return out;
+      page++;
+    }
+  }
+
+  static List<Todo> _sorted(List<Todo> l) => [...l]
+    ..sort((a, b) {
+      final x = a.startAt;
+      final y = b.startAt;
+      if (x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1;
+      return x.compareTo(y);
+    });
+}
+
+/// First and last Gregorian day (local midnight) of a Jalali month.
+({DateTime start, DateTime end}) jalaliMonthRange(int year, int month) {
+  final first = Jalali(year, month);
+  final last = Jalali(year, month, first.monthLength);
+  final s = first.toDateTime();
+  final e = last.toDateTime();
+  return (
+    start: DateTime(s.year, s.month, s.day),
+    end: DateTime(e.year, e.month, e.day),
+  );
+}
+
+final todoRepositoryProvider = Provider<TodoRepository>(
+  (ref) => TodoRepository(ref.watch(apiClientProvider)),
+);

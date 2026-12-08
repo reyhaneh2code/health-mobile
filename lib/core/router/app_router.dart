@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hdashboard/core/capabilities/capabilities.dart';
 import 'package:hdashboard/core/capabilities/capabilities_repository.dart';
 import 'package:hdashboard/core/router/app_module.dart';
 import 'package:hdashboard/features/auth/auth_controller.dart';
 import 'package:hdashboard/features/auth/login_page.dart';
+import 'package:hdashboard/features/hardware/hardware_detail_page.dart';
+import 'package:hdashboard/features/hardware/hardware_page.dart';
 import 'package:hdashboard/features/home/home_page.dart';
 import 'package:hdashboard/features/notifications/notifications_page.dart';
 import 'package:hdashboard/features/profile/profile_page.dart';
@@ -19,6 +22,9 @@ import 'package:material_ui/material_ui.dart';
 const loginPath = '/login';
 const splashPath = '/splash';
 const serverSettingsPath = '/server';
+
+/// Read-only hardware section, opened from the «بیشتر» tab.
+const hardwarePath = '/more/hardware';
 
 /// Pure redirect rule, kept separate so it is easy to test.
 String? redirectFor({required AuthStatus status, required Uri location}) {
@@ -77,10 +83,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Only enforce once the probe has answered, so a deep link is not
       // lost while capabilities are still loading.
       if (!ref.read(capabilitiesProvider).hasValue) return null;
-      return hiddenModuleRedirect(
+      final hidden = hiddenModuleRedirect(
         location: state.uri,
         allowed: ref.read(allowedModulesProvider),
       );
+      if (hidden != null) return hidden;
+      final inHardware =
+          state.uri.path == hardwarePath ||
+          state.uri.path.startsWith('$hardwarePath/');
+      if (inHardware &&
+          !ref.read(currentCapabilitiesProvider).can(Capability.hardware)) {
+        return AppModule.more.path;
+      }
+      return null;
     },
     errorBuilder: (context, state) => NotFoundPage(location: state.uri.path),
     routes: [
@@ -118,6 +133,20 @@ StatefulShellBranch _branch(AppModule m) {
           AppModule.todos => const TodosPage(),
         },
         routes: [
+          if (m == AppModule.more)
+            GoRoute(
+              path: 'hardware',
+              builder: (_, _) => const HardwarePage(),
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  builder: (_, state) => HardwareDetailPage(
+                    hardwareId:
+                        int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+                  ),
+                ),
+              ],
+            ),
           if (m == AppModule.tickets)
             GoRoute(path: 'new', builder: (_, _) => const NewTicketPage()),
           if (m == AppModule.tickets)

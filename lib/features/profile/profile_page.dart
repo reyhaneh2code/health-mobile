@@ -1,4 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hdashboard/core/capabilities/capabilities.dart';
+import 'package:hdashboard/core/capabilities/capabilities_repository.dart';
 import 'package:hdashboard/core/network/api_failure.dart';
 import 'package:hdashboard/core/widgets/state_views.dart';
 import 'package:hdashboard/features/auth/auth_repository.dart';
@@ -71,6 +74,14 @@ class ProfilePage extends ConsumerWidget {
               ),
             ),
           ),
+          const Divider(),
+          if (ref.watch(currentCapabilitiesProvider).can(Capability.hardware))
+            ListTile(
+              leading: const Icon(Icons.computer_outlined),
+              title: const Text('سخت‌افزار'),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: () => context.go('/more/hardware'),
+            ),
           const Divider(),
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 8, 16, 8),

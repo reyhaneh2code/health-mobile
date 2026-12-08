@@ -82,6 +82,13 @@ class ProfilePage extends ConsumerWidget {
               trailing: const Icon(Icons.chevron_left),
               onTap: () => context.go('/more/hardware'),
             ),
+          if (ref.watch(currentCapabilitiesProvider).can(Capability.hr))
+            ListTile(
+              leading: const Icon(Icons.groups_outlined),
+              title: const Text('نیروی انسانی'),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: () => context.go('/more/hr'),
+            ),
           const Divider(),
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 8, 16, 8),

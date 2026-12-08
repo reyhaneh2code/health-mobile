@@ -8,6 +8,7 @@ import 'package:hdashboard/features/auth/login_page.dart';
 import 'package:hdashboard/features/hardware/hardware_detail_page.dart';
 import 'package:hdashboard/features/hardware/hardware_page.dart';
 import 'package:hdashboard/features/home/home_page.dart';
+import 'package:hdashboard/features/hr/hr_page.dart';
 import 'package:hdashboard/features/notifications/notifications_page.dart';
 import 'package:hdashboard/features/profile/profile_page.dart';
 import 'package:hdashboard/features/server/server_settings_page.dart';
@@ -25,6 +26,9 @@ const serverSettingsPath = '/server';
 
 /// Read-only hardware section, opened from the «بیشتر» tab.
 const hardwarePath = '/more/hardware';
+
+/// Read-only HR dashboard, opened from the «بیشتر» tab.
+const hrPath = '/more/hr';
 
 /// Pure redirect rule, kept separate so it is easy to test.
 String? redirectFor({required AuthStatus status, required Uri location}) {
@@ -147,6 +151,8 @@ StatefulShellBranch _branch(AppModule m) {
                 ),
               ],
             ),
+          if (m == AppModule.more)
+            GoRoute(path: 'hr', builder: (_, _) => const HrPage()),
           if (m == AppModule.tickets)
             GoRoute(path: 'new', builder: (_, _) => const NewTicketPage()),
           if (m == AppModule.tickets)

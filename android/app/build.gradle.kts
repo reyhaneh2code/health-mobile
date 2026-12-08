@@ -38,15 +38,18 @@ android {
             dimension = "env"
             applicationIdSuffix = ".dev"
             resValue("string", "app_name", "داشبورد سلامت (dev)")
+            resValue("string", "launcher_name", "سلامت (dev)")
         }
         create("staging") {
             dimension = "env"
             applicationIdSuffix = ".staging"
             resValue("string", "app_name", "داشبورد سلامت (staging)")
+            resValue("string", "launcher_name", "سلامت (stg)")
         }
         create("prod") {
             dimension = "env"
             resValue("string", "app_name", "داشبورد سلامت")
+            resValue("string", "launcher_name", "سلامت")
         }
     }
 

@@ -26,6 +26,8 @@ dependencies:
   share_plus: ^13.3.1
 
 dev_dependencies:
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.7
   flutter_test:
     sdk: flutter
   http_mock_adapter: ^0.6.1
@@ -43,3 +45,22 @@ flutter:
           weight: 500
         - asset: assets/fonts/Vazirmatn-Bold.ttf
           weight: 700
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/icon/icon.png
+  adaptive_icon_background: "#0E7C66"
+  adaptive_icon_foreground: assets/icon/icon_foreground.png
+  min_sdk_android: 24
+
+flutter_native_splash:
+  color: "#0E7C66"
+  image: assets/icon/splash.png
+  color_dark: "#0B2B25"
+  image_dark: assets/icon/splash.png
+  android_12:
+    color: "#0E7C66"
+    image: assets/icon/splash.png
+    color_dark: "#0B2B25"
+    image_dark: assets/icon/splash.png

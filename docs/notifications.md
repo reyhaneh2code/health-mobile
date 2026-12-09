@@ -21,3 +21,11 @@ anything else is only marked read and stays in the app.
 Write endpoints need the `notifications:write` ability. Tokens issued before
 asgarimehdi/h-dashboard#1002 lack it and get `403`; the app asks the user to
 sign out and in once.
+
+## بررسی پس‌زمینه (#40)
+
+- `workmanager` هر ۱۵ دقیقه (حداقل مجاز اندروید) و فقط با شبکه، `unread-count` را می‌خواند؛ اگر صفر نبود، صفحه اول اعلان‌ها را می‌گیرد و برای اعلان‌های خوانده‌نشدهٔ جدید اعلان محلی (`flutter_local_notifications`) می‌سازد.
+- اجرای اول فقط شناسه‌ها را ثبت می‌کند (بدون سیل اعلان). شناسه‌های اعلان‌شده در secure storage (حداکثر ۲۰۰) نگه داشته می‌شوند و با خروج پاک می‌شوند.
+- حداکثر ۵ اعلان جدا؛ بقیه در یک اعلان خلاصه. لمس اعلان به مقصد (مثلاً تیکت) می‌رود.
+- با خروج از حساب یا خاموش‌کردن سوییچ «اعلان در پس‌زمینه» (پروفایل) کار لغو می‌شود. خطای ۴۰۱ در پس‌زمینه نادیده گرفته می‌شود؛ اپ هنگام بازشدن نشست را مدیریت می‌کند.
+- FCM استفاده نمی‌شود. وقتی B5 (#45، ntfy/UnifiedPush) آماده شد، polling جایگزین می‌شود (چک‌باکس باز در #40).

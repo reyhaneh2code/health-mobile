@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hdashboard/core/capabilities/capabilities.dart';
@@ -6,6 +8,7 @@ import 'package:hdashboard/core/network/api_failure.dart';
 import 'package:hdashboard/core/widgets/state_views.dart';
 import 'package:hdashboard/features/auth/auth_repository.dart';
 import 'package:hdashboard/features/home/home_page.dart';
+import 'package:hdashboard/features/notifications/background/background_controller.dart';
 import 'package:hdashboard/features/profile/theme_controller.dart';
 import 'package:hdashboard/features/server/server_url_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -112,6 +115,20 @@ class ProfilePage extends ConsumerWidget {
               selected: {mode},
               onSelectionChanged: (s) =>
                   ref.read(themeModeProvider.notifier).set(s.first),
+            ),
+          ),
+          const Divider(),
+          SwitchListTile(
+            secondary: const Icon(Icons.notifications_active_outlined),
+            title: const Text('اعلان در پس‌زمینه'),
+            subtitle: const Text(
+              'هر ۱۵ دقیقه یک‌بار اعلان‌های جدید بررسی می‌شود',
+            ),
+            value: ref.watch(backgroundAlertsEnabledProvider),
+            onChanged: (v) => unawaited(
+              ref
+                  .read(backgroundAlertsEnabledProvider.notifier)
+                  .set(enabled: v),
             ),
           ),
           const Divider(),

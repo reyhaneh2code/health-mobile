@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hdashboard/core/config/app_config.dart';
 import 'package:hdashboard/core/router/app_router.dart';
 import 'package:hdashboard/core/theme/app_theme.dart';
+import 'package:hdashboard/features/notifications/background/background_controller.dart';
 import 'package:hdashboard/features/profile/theme_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,6 +16,7 @@ class App extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(backgroundSyncProvider);
     return MaterialApp.router(
       routerConfig: ref.watch(routerProvider),
       debugShowCheckedModeBanner: !config.isProd,

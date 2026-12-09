@@ -82,6 +82,13 @@ class ProfilePage extends ConsumerWidget {
               trailing: const Icon(Icons.chevron_left),
               onTap: () => context.go('/more/hardware'),
             ),
+          if (ref.watch(currentCapabilitiesProvider).can(Capability.map))
+            ListTile(
+              leading: const Icon(Icons.map_outlined),
+              title: const Text('نقشه'),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: () => context.go('/more/map'),
+            ),
           if (ref.watch(currentCapabilitiesProvider).can(Capability.hr))
             ListTile(
               leading: const Icon(Icons.groups_outlined),

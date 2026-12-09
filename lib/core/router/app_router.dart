@@ -9,6 +9,7 @@ import 'package:hdashboard/features/hardware/hardware_detail_page.dart';
 import 'package:hdashboard/features/hardware/hardware_page.dart';
 import 'package:hdashboard/features/home/home_page.dart';
 import 'package:hdashboard/features/hr/hr_page.dart';
+import 'package:hdashboard/features/map/map_page.dart';
 import 'package:hdashboard/features/notifications/notifications_page.dart';
 import 'package:hdashboard/features/profile/profile_page.dart';
 import 'package:hdashboard/features/server/server_settings_page.dart';
@@ -26,6 +27,9 @@ const serverSettingsPath = '/server';
 
 /// Read-only hardware section, opened from the «بیشتر» tab.
 const hardwarePath = '/more/hardware';
+
+/// Read-only map, opened from the «بیشتر» tab.
+const mapPath = '/more/map';
 
 /// Read-only HR dashboard, opened from the «بیشتر» tab.
 const hrPath = '/more/hr';
@@ -99,6 +103,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           !ref.read(currentCapabilitiesProvider).can(Capability.hardware)) {
         return AppModule.more.path;
       }
+      if (state.uri.path == mapPath &&
+          !ref.read(currentCapabilitiesProvider).can(Capability.map)) {
+        return AppModule.more.path;
+      }
       return null;
     },
     errorBuilder: (context, state) => NotFoundPage(location: state.uri.path),
@@ -153,6 +161,8 @@ StatefulShellBranch _branch(AppModule m) {
             ),
           if (m == AppModule.more)
             GoRoute(path: 'hr', builder: (_, _) => const HrPage()),
+          if (m == AppModule.more)
+            GoRoute(path: 'map', builder: (_, _) => const MapPage()),
           if (m == AppModule.tickets)
             GoRoute(path: 'new', builder: (_, _) => const NewTicketPage()),
           if (m == AppModule.tickets)

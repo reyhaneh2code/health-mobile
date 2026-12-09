@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hdashboard/app.dart';
+import 'package:hdashboard/core/cache/response_cache.dart';
 import 'package:hdashboard/core/config/app_config.dart';
 import 'package:hdashboard/core/network/providers.dart';
 import 'package:hdashboard/core/router/app_module.dart';
@@ -79,6 +80,7 @@ void main() {
   Widget app(MemoryTokenStore store, {List<AppModule>? modules}) =>
       ProviderScope(
         overrides: [
+          responseCacheProvider.overrideWithValue(MemoryResponseCache()),
           tokenStoreProvider.overrideWithValue(store),
           initialServerUrlProvider.overrideWithValue('https://x.invalid'),
           if (modules != null)

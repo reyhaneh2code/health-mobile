@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:hdashboard/core/cache/response_cache.dart';
 import 'package:hdashboard/core/network/api_failure.dart';
 import 'package:hdashboard/core/network/paginated.dart';
 import 'package:hdashboard/core/storage/token_store.dart';
@@ -14,6 +16,8 @@ class ApiClient {
     Dio? dio,
     bool logRequests = false,
     void Function(String line)? logger,
+    this._cache,
+    this._onCacheState,
   }) : dio = dio ?? Dio() {
     this.dio.options
       ..baseUrl = baseUrl
@@ -28,6 +32,8 @@ class ApiClient {
   }
 
   final Dio dio;
+  final ResponseCache? _cache;
+  final void Function(DateTime? servedFrom)? _onCacheState;
   final _unauthorized = StreamController<void>.broadcast();
 
   /// Fires on every 401 so the session layer (#11) can log the user out.
@@ -104,12 +110,55 @@ class ApiClient {
   }
 
   /// `GET` of a list in any of the three supported shapes.
+  ///
+  /// With [cache] set (offline read cache, #39) the first page's raw body is
+  /// stored after every success; when the network is unreachable the stored
+  /// body is served instead and the cache-state callback receives its sync
+  /// time. Only connection failures fall back: server and auth errors still
+  /// surface.
   Future<Paginated<T>> getPage<T>(
     String path,
     T Function(Map<String, dynamic> json) parse, {
     Map<String, dynamic>? query,
-  }) async =>
-      Paginated.fromJson(unwrapData(await get(path, query: query)), parse);
+    bool cache = false,
+  }) async {
+    final store = _cache;
+    final cacheable =
+        cache &&
+        store != null &&
+        (query?['page'] == null || query?['page'] == 1);
+    if (!cacheable) {
+      return Paginated.fromJson(
+        unwrapData(await get(path, query: query)),
+        parse,
+      );
+    }
+    final key = cacheKey(path, query);
+    try {
+      final body = await get(path, query: query);
+      _onCacheState?.call(null);
+      try {
+        await store.write(key, jsonEncode(body), DateTime.now().toUtc());
+      } on Object {
+        // A full disk must not break an online answer.
+      }
+      return Paginated.fromJson(unwrapData(body), parse);
+    } on ApiFailure catch (e) {
+      if (e.kind != ApiFailureKind.network) rethrow;
+      final hit = await store.read(key);
+      if (hit == null) rethrow;
+      _onCacheState?.call(hit.syncedAt);
+      return Paginated.fromJson(unwrapData(jsonDecode(hit.body)), parse);
+    }
+  }
+
+  /// Stable cache key: path plus query sorted by name.
+  @visibleForTesting
+  static String cacheKey(String path, Map<String, dynamic>? query) {
+    if (query == null || query.isEmpty) return path;
+    final keys = query.keys.toList()..sort();
+    return '$path?${[for (final k in keys) '$k=${query[k]}'].join('&')}';
+  }
 
   Future<Object?> _send(Future<Response<Object?>> Function() call) async {
     try {

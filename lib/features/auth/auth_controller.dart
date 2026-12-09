@@ -72,7 +72,18 @@ class AuthController extends Notifier<AuthStatus> {
     if (state != AuthStatus.signedIn) return;
     ref.read(sessionNoticeProvider.notifier).show(sessionExpiredMessage);
     await ref.read(tokenStoreProvider).clear();
+    await _clearCache();
     state = AuthStatus.signedOut;
+  }
+
+  /// Drops the offline cache; another user must never see it (#39).
+  Future<void> _clearCache() async {
+    try {
+      await ref.read(responseCacheProvider).clear();
+    } on Object {
+      // Best effort; the next login overwrites entries it reads.
+    }
+    ref.read(offlineSinceProvider.notifier).set(null);
   }
 
   Future<void> signIn(String token) async {
@@ -104,6 +115,7 @@ class AuthController extends Notifier<AuthStatus> {
     try {
       ref.read(sessionNoticeProvider.notifier).show(null);
       await ref.read(tokenStoreProvider).clear();
+      await _clearCache();
       sessionScopedProviders.forEach(ref.invalidate);
       state = AuthStatus.signedOut;
     } finally {

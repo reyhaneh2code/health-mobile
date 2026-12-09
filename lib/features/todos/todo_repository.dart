@@ -119,6 +119,7 @@ class TodoRepository {
         '/api/todos',
         Todo.fromJson,
         query: {...filter, 'per_page': 100, 'page': page},
+        cache: true,
       );
       out.addAll(p.items);
       if (!p.hasMore || page >= 20) return out;

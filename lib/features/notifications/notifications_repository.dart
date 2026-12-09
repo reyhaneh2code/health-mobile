@@ -14,6 +14,7 @@ class NotificationsRepository {
     '/api/notifications',
     AppNotification.fromJson,
     query: {'page': page},
+    cache: true,
   );
 
   /// `POST /api/notifications/{id}/read`.

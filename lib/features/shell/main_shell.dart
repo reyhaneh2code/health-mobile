@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hdashboard/core/router/app_module.dart';
 import 'package:hdashboard/features/notifications/unread_count_controller.dart';
 import 'package:hdashboard/features/notifications/unread_count_poller.dart';
+import 'package:hdashboard/features/shell/offline_banner.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Bottom navigation around the module branches. Back on a non-home tab
@@ -30,7 +31,12 @@ class MainShell extends ConsumerWidget {
           if (!didPop) shell.goBranch(0);
         },
         child: Scaffold(
-          body: shell,
+          body: Column(
+            children: [
+              const OfflineBanner(),
+              Expanded(child: shell),
+            ],
+          ),
           bottomNavigationBar: NavigationBar(
             selectedIndex: _selected,
             onDestinationSelected: (i) {

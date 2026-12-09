@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hdashboard/core/cache/response_cache.dart';
 import 'package:hdashboard/core/config/server_url.dart';
 import 'package:hdashboard/core/network/providers.dart';
 import 'package:hdashboard/core/storage/token_store.dart';
@@ -91,6 +92,7 @@ void main() {
     final urls = MemoryServerUrlStore();
     final container = ProviderContainer(
       overrides: [
+        responseCacheProvider.overrideWithValue(MemoryResponseCache()),
         tokenStoreProvider.overrideWithValue(tokens),
         serverUrlStoreProvider.overrideWithValue(urls),
         initialServerUrlProvider.overrideWithValue('http://a'),
@@ -111,6 +113,7 @@ void main() {
     final tokens = MemoryTokenStore('keep');
     final container = ProviderContainer(
       overrides: [
+        responseCacheProvider.overrideWithValue(MemoryResponseCache()),
         tokenStoreProvider.overrideWithValue(tokens),
         serverUrlStoreProvider.overrideWithValue(MemoryServerUrlStore()),
         initialServerUrlProvider.overrideWithValue('http://a'),
@@ -135,6 +138,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          responseCacheProvider.overrideWithValue(MemoryResponseCache()),
           tokenStoreProvider.overrideWithValue(tokens),
           serverUrlStoreProvider.overrideWithValue(urls),
           initialServerUrlProvider.overrideWithValue('http://a'),

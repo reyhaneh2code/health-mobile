@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:hdashboard/core/cache/response_cache.dart';
 import 'package:hdashboard/core/config/app_config.dart';
 import 'package:hdashboard/core/network/providers.dart';
 import 'package:hdashboard/core/storage/token_store.dart';
@@ -23,6 +24,7 @@ List<Override> testOverrides({
   List<Override> extra = const [],
   bool pollUnread = false,
 }) => [
+  responseCacheProvider.overrideWithValue(MemoryResponseCache()),
   tokenStoreProvider.overrideWithValue(store ?? MemoryTokenStore(token)),
   initialServerUrlProvider.overrideWithValue('https://x.invalid'),
   themeModeStoreProvider.overrideWithValue(

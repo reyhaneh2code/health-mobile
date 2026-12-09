@@ -46,6 +46,7 @@ class TicketRepository {
       'priority': ?priority?.value,
       if (assignedToMe) 'assigned_to_me': 1,
     },
+    cache: true,
   );
 
   /// `GET /api/tickets/{id}`.

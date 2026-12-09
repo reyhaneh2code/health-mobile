@@ -16,7 +16,7 @@ val keystoreProps = Properties().apply {
 
 android {
     namespace = "ir.abharhealth.hdashboard"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37 // required by flutter_local_notifications and androidx.core 1.19
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

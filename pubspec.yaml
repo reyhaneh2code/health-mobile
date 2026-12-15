@@ -45,7 +45,7 @@ dev_dependencies:
   http_mock_adapter: ^0.6.1
   integration_test:
     sdk: flutter
-  sentry_dart_plugin: ^3.6.0
+  sentry_dart_plugin: ^3.7.0
   very_good_analysis: ^10.0.0
 
 flutter:

@@ -10,12 +10,13 @@ import 'package:hdashboard/features/tickets/ticket_models.dart';
 import 'package:hdashboard/features/tickets/tickets_list_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Persian label of a ticket status.
+/// Persian label of a ticket status; same set as the server's
+/// `Ticket::STATUS_LABELS` (also served by `GET /api/tickets/meta`).
 String ticketStatusLabel(TicketStatus s) => switch (s) {
-  TicketStatus.created => 'ایجاد شده',
+  TicketStatus.created => 'جدید',
   TicketStatus.forwarded => 'ارجاع شده',
-  TicketStatus.accepted => 'پذیرفته شده',
-  TicketStatus.completed => 'انجام شده',
+  TicketStatus.accepted => 'در حال پیگیری',
+  TicketStatus.completed => 'پایان یافته',
   TicketStatus.rejected => 'رد شده',
 };
 

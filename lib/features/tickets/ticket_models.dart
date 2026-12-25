@@ -25,9 +25,10 @@ enum TicketStatus {
   }
 }
 
-/// Ticket priority (`Ticket::PRIORITIES`).
+/// Ticket priority (`Ticket::PRIORITIES`); labels match the server's
+/// `Ticket::PRIORITY_LABELS`.
 enum TicketPriority {
-  low('low', 'کم'),
+  low('low', 'کم‌اهمیت'),
   normal('normal', 'عادی'),
   urgent('urgent', 'فوری');
 
@@ -58,15 +59,30 @@ class UnitRef {
   final String name;
 }
 
-/// `{id, n_code}` of a user (assignee, author).
+/// A ticket actor (`TicketActorResource`: author, assignee, commenter).
 class UserRef {
-  const UserRef({required this.id, required this.nCode});
+  const UserRef({
+    required this.id,
+    required this.nCode,
+    this.name,
+    this.isActive = true,
+  });
 
-  factory UserRef.fromJson(Map<String, dynamic> json) =>
-      UserRef(id: _int(json['id']), nCode: (json['n_code'] as String?) ?? '');
+  factory UserRef.fromJson(Map<String, dynamic> json) => UserRef(
+    id: _int(json['id']),
+    nCode: (json['n_code'] as String?) ?? '',
+    name: json['name'] as String?,
+    isActive: json['is_active'] != false,
+  );
 
   final int id;
   final String nCode;
+
+  /// Display name from the person record; null when the server has none.
+  final String? name;
+
+  /// False for a soft-deleted account (still shown with its name).
+  final bool isActive;
 }
 
 /// A ticket in the list (`TicketResource`).
@@ -78,8 +94,8 @@ class Ticket {
     required this.priorityValue,
     required this.statusValue,
     required this.statusName,
-    required this.userId,
     required this.unitId,
+    this.userId,
     this.currentAssigneeId,
     this.deadline,
     this.acceptedAt,
@@ -99,7 +115,7 @@ class Ticket {
     priorityValue: (json['priority'] as String?) ?? '',
     statusValue: (json['status'] as String?) ?? '',
     statusName: (json['status_name'] as String?) ?? '',
-    userId: _int(json['user_id']),
+    userId: json['user_id'] == null ? null : _int(json['user_id']),
     unitId: _int(json['unit_id']),
     currentAssigneeId: json['current_assignee_id'] == null
         ? null
@@ -123,7 +139,9 @@ class Ticket {
 
   /// Persian label from the server (`status_name`).
   final String statusName;
-  final int userId;
+
+  /// Author's id; null once the author account is gone (contract: nullable).
+  final int? userId;
   final int unitId;
   final int? currentAssigneeId;
   final DateTime? deadline;
@@ -150,9 +168,9 @@ class TicketDetail extends Ticket {
     required super.priorityValue,
     required super.statusValue,
     required super.statusName,
-    required super.userId,
     required super.unitId,
     required this.content,
+    super.userId,
     super.currentAssigneeId,
     super.deadline,
     super.acceptedAt,

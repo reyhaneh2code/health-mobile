@@ -5,12 +5,17 @@ class Paginated<T> {
     required this.currentPage,
     required this.lastPage,
     required this.total,
+    this.nextCursor,
+    this.nextSince,
+    this.feedHasMore,
   });
 
-  /// Parses the three list shapes the API returns:
+  /// Parses the list shapes the API returns:
   /// - Laravel paginator, flat (`current_page`, `last_page`, `total` on top);
   /// - Laravel resource collection (`data`, `links`, `meta`);
-  /// - custom `{data, meta}` (comments, hardware).
+  /// - custom `{data, meta}` (comments, hardware);
+  /// - incremental feed `{data, meta: {next_since, next_cursor, has_more}}`
+  ///   (`GET /api/notifications?since=` or `?cursor=`).
   factory Paginated.fromJson(
     Object? json,
     T Function(Map<String, dynamic> item) parse,
@@ -30,11 +35,15 @@ class Paginated<T> {
     final meta = map['meta'] is Map<String, dynamic>
         ? map['meta'] as Map<String, dynamic>
         : map;
+    final hasMore = meta['has_more'];
     return Paginated(
       items: items,
       currentPage: _int(meta['current_page']) ?? 1,
       lastPage: _int(meta['last_page']) ?? 1,
       total: _int(meta['total']) ?? items.length,
+      nextCursor: _int(meta['next_cursor']),
+      nextSince: meta['next_since'] as String?,
+      feedHasMore: hasMore is bool ? hasMore : null,
     );
   }
 
@@ -43,7 +52,17 @@ class Paginated<T> {
   final int lastPage;
   final int total;
 
-  bool get hasMore => currentPage < lastPage;
+  /// Incremental feed only: pass back as `cursor` for the next slice.
+  final int? nextCursor;
+
+  /// Incremental feed only: ISO-8601 UTC watermark to pass back as `since`.
+  final String? nextSince;
+
+  /// Incremental feed only: the server's `has_more`.
+  final bool? feedHasMore;
+
+  /// The feed's `has_more` when given, else page-number arithmetic.
+  bool get hasMore => feedHasMore ?? currentPage < lastPage;
 
   static int? _int(Object? v) =>
       v is int ? v : (v is String ? int.tryParse(v) : null);

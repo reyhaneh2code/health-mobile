@@ -16,7 +16,7 @@ void main() {
     final first = page.items.first;
     expect(first.status, TicketStatus.created);
     expect(first.priority, TicketPriority.urgent);
-    expect(first.statusName, 'ایجاد شده');
+    expect(first.statusName, 'جدید');
     expect(first.deadline, isNotNull);
     expect(first.unit?.name, 'مرکز بهداشت');
     expect(page.items.last.assignee?.id, 9);

@@ -1,1 +1,1 @@
-{"token":"1|fake-token-for-tests"}
+{"token":"1|fake-token-for-tests","abilities":["tickets:read","tickets:write","notifications:read","notifications:write","todos:read","todos:write"],"expires_at":"2026-12-06T06:30:00.000000Z","expires_in":86400}

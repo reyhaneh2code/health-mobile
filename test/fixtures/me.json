@@ -1,0 +1,1 @@
+{"id":7,"name":"کاربر آزمایشی","n_code":"000*****00","abilities":["tickets:read","tickets:write","notifications:read","notifications:write","todos:read","todos:write"],"units":[{"id":3,"name":"مرکز بهداشت","role":"member","is_primary":true}]}

@@ -1,0 +1,1 @@
+{"priorities":[{"value":"low","label":"کم‌اهمیت"},{"value":"normal","label":"عادی"},{"value":"urgent","label":"فوری"}],"statuses":[{"value":"created","label":"جدید"},{"value":"forwarded","label":"ارجاع شده"},{"value":"accepted","label":"در حال پیگیری"},{"value":"completed","label":"پایان یافته"},{"value":"rejected","label":"رد شده"}]}

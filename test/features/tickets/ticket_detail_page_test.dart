@@ -16,7 +16,7 @@ Map<String, dynamic> _detail() => {
     'content': 'متن کامل تیکت',
     'priority': 'urgent',
     'status': 'accepted',
-    'status_name': 'پذیرفته شده',
+    'status_name': 'در حال پیگیری',
     'user_id': 7,
     'unit_id': 3,
     'current_assignee_id': 9,

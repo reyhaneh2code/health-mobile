@@ -86,8 +86,8 @@ class AuthController extends Notifier<AuthStatus> {
     ref.read(offlineSinceProvider.notifier).set(null);
   }
 
-  Future<void> signIn(String token) async {
-    await ref.read(tokenStoreProvider).write(token);
+  Future<void> signIn(String token, {DateTime? expiresAt}) async {
+    await ref.read(tokenStoreProvider).write(token, expiresAt: expiresAt);
     ref.read(sessionNoticeProvider.notifier).show(null);
     state = AuthStatus.signedIn;
   }

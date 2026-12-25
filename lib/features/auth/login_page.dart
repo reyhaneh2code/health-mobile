@@ -61,14 +61,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _busy = true);
     try {
-      final token = await ref
+      final result = await ref
           .read(authRepositoryProvider)
           .login(
             nCode: Digits.toLatin(_nCode.text.trim()),
             password: _password.text,
           );
       // Router redirects to home once the status flips.
-      await ref.read(authControllerProvider.notifier).signIn(token);
+      await ref
+          .read(authControllerProvider.notifier)
+          .signIn(result.token, expiresAt: result.expiresAt);
     } on ApiFailure catch (f) {
       if (!mounted) return;
       setState(() {

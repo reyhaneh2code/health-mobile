@@ -3,14 +3,37 @@ import 'package:hdashboard/core/network/api_client.dart';
 import 'package:hdashboard/core/network/api_failure.dart';
 import 'package:hdashboard/core/network/providers.dart';
 
+/// What login hands back: the bearer token and, when the server says so,
+/// when it dies (`expires_at`, or `expires_in` seconds from `now`).
+class LoginResult {
+  const LoginResult(this.token, [this.expiresAt]);
+  final String token;
+  final DateTime? expiresAt;
+}
+
+/// Reads the expiry from a login/refresh body; `null` when absent.
+DateTime? parseTokenExpiry(Object? body, {DateTime? now}) {
+  if (body is! Map) return null;
+  final at = body['expires_at'];
+  if (at is String) {
+    final parsed = DateTime.tryParse(at);
+    if (parsed != null) return parsed.toUtc();
+  }
+  final secs = body['expires_in'];
+  if (secs is int) {
+    return (now ?? DateTime.now()).toUtc().add(Duration(seconds: secs));
+  }
+  return null;
+}
+
 /// Talks to `POST /api/login`.
 class AuthRepository {
   AuthRepository(this._client);
 
   final ApiClient _client;
 
-  /// Returns the Sanctum token or throws [ApiFailure].
-  Future<String> login({
+  /// Returns the Sanctum token (and expiry) or throws [ApiFailure].
+  Future<LoginResult> login({
     required String nCode,
     required String password,
   }) async {
@@ -25,7 +48,7 @@ class AuthRepository {
         message: 'پاسخ سرور نامعتبر است.',
       );
     }
-    return token;
+    return LoginResult(token, parseTokenExpiry(body));
   }
 
   /// `POST /api/logout` (204): revokes only the current token.

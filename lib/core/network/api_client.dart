@@ -16,6 +16,7 @@ class ApiClient {
     Dio? dio,
     bool logRequests = false,
     void Function(String line)? logger,
+    DateTime Function()? clock,
     this._cache,
     this._onCacheState,
   }) : dio = dio ?? Dio() {
@@ -25,7 +26,14 @@ class ApiClient {
       ..sendTimeout = const Duration(seconds: 20)
       ..receiveTimeout = const Duration(seconds: 20)
       ..headers['Accept'] = 'application/json';
-    this.dio.interceptors.add(_AuthInterceptor(tokenStore, _unauthorized));
+    this.dio.interceptors.add(
+      _AuthInterceptor(
+        tokenStore,
+        _unauthorized,
+        this.dio,
+        clock ?? DateTime.now,
+      ),
+    );
     if (logRequests) {
       this.dio.interceptors.add(_LogInterceptor(logger ?? debugPrint));
     }
@@ -246,30 +254,122 @@ Map<String, List<String>> _fieldErrors(Object? body) {
   };
 }
 
+/// Path of the token rotation endpoint (`POST`, last 60 minutes of life).
+const tokenRefreshPath = '/api/token/refresh';
+
+/// Refresh once less than this is left. The server only accepts a refresh in
+/// the last 60 minutes; asking at 50 leaves slack for clock skew.
+const tokenRefreshWindow = Duration(minutes: 50);
+
+const _noRefresh = 'noRefresh';
+const _sentToken = 'sentToken';
+const _retried = 'retried';
+
+/// Adds the bearer token and keeps it alive (#11): refreshes before it
+/// expires and once on a 401. One in-flight refresh is shared by all
+/// concurrent requests, because the server revokes the old token on success
+/// and answers 401 to a second refresh with it.
 class _AuthInterceptor extends Interceptor {
-  _AuthInterceptor(this._store, this._unauthorized);
+  _AuthInterceptor(this._store, this._unauthorized, this._dio, this._clock);
 
   final TokenStore _store;
   final StreamController<void> _unauthorized;
+  final Dio _dio;
+  final DateTime Function() _clock;
+  Future<String?>? _inflight;
 
   @override
   Future<void> onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
+    if (options.extra[_noRefresh] != true) await _refreshIfDue();
     final token = await _store.read();
     if (token != null && token.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $token';
+      options.extra[_sentToken] = token;
     }
     handler.next(options);
   }
 
+  Future<void> _refreshIfDue() async {
+    final expiry = await _store.readExpiry();
+    if (expiry == null) return;
+    final left = expiry.difference(_clock().toUtc());
+    if (left > tokenRefreshWindow || left <= Duration.zero) return;
+    await _refresh();
+  }
+
+  /// Rotates the token; returns the new one, or `null` when it did not work
+  /// (too early, offline, rejected). Never throws.
+  Future<String?> _refresh() =>
+      _inflight ??= _doRefresh().whenComplete(() => _inflight = null);
+
+  Future<String?> _doRefresh() async {
+    try {
+      final res = await _dio.post<Object?>(
+        tokenRefreshPath,
+        options: Options(extra: {_noRefresh: true}),
+      );
+      final body = res.data;
+      final token = body is Map ? body['token'] : null;
+      if (token is! String || token.isEmpty) return null;
+      var expiresAt = DateTime.tryParse('${(body! as Map)['expires_at']}');
+      final secs = (body as Map)['expires_in'];
+      if (expiresAt == null && secs is int) {
+        expiresAt = _clock().add(Duration(seconds: secs));
+      }
+      await _store.write(token, expiresAt: expiresAt?.toUtc());
+      return token;
+    } on DioException {
+      // 400 (too early), offline or 401: the caller decides what to do.
+      return null;
+    }
+  }
+
   @override
-  void onError(DioException err, ErrorInterceptorHandler handler) {
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
+    final req = err.requestOptions;
+    if (err.response?.statusCode != 401 ||
+        req.extra[_noRefresh] == true ||
+        req.extra[_retried] == true ||
+        req.path == '/api/login') {
+      _notify(err);
+      return handler.next(err);
+    }
+    final fresh = await _freshToken(req.extra[_sentToken] as String?);
+    if (fresh == null) {
+      _notify(err);
+      return handler.next(err);
+    }
+    req.extra[_retried] = true;
+    if (req.data is FormData) req.data = (req.data as FormData).clone();
+    try {
+      handler.resolve(await _dio.fetch<Object?>(req));
+    } on DioException catch (e) {
+      handler.reject(e);
+    }
+  }
+
+  /// A token newer than the one that failed: either another request already
+  /// rotated it, or a refresh now succeeds. `null` means the session is over.
+  Future<String?> _freshToken(String? sent) async {
+    final current = await _store.read();
+    if (current != null && current.isNotEmpty && current != sent) {
+      return current;
+    }
+    final expiry = await _store.readExpiry();
+    if (expiry == null || !expiry.isAfter(_clock().toUtc())) return null;
+    return _refresh();
+  }
+
+  void _notify(DioException err) {
     if (err.response?.statusCode == 401 && !_unauthorized.isClosed) {
       _unauthorized.add(null);
     }
-    handler.next(err);
   }
 }
 

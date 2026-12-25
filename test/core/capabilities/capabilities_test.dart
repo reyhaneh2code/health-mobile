@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hdashboard/core/capabilities/capabilities.dart';
 import 'package:hdashboard/core/capabilities/capabilities_repository.dart';
+import 'package:hdashboard/core/network/api_failure.dart';
 import 'package:hdashboard/core/network/providers.dart';
 import 'package:hdashboard/core/router/app_module.dart';
 import 'package:hdashboard/core/router/app_router.dart';
@@ -17,6 +18,7 @@ void _allow(FakeApi api, Iterable<String> paths) {
 
 void main() {
   hiddenModuleTests();
+  meTests();
   test('plain user: only notifications, no probe allowed', () async {
     final api = FakeApi();
     for (final p in probeEndpoints.values) {
@@ -108,6 +110,74 @@ void hiddenModuleTests() {
         allowed: allowed,
       ),
       isNull,
+    );
+  });
+}
+
+void meTests() {
+  test('abilities from /api/me map to capabilities in one request', () async {
+    final api = FakeApi()
+      ..on(
+        'GET',
+        '/api/me',
+        body: {
+          'abilities': [
+            'notifications:read',
+            'tickets:read',
+            'tickets:write',
+            'gis:read',
+          ],
+        },
+      );
+    final fake = makeFakeClientWith(api, MemoryTokenStore('t'));
+    final caps = await CapabilitiesRepository(fake.client).load();
+    expect(caps.granted, {
+      Capability.notifications,
+      Capability.ticketsRead,
+      Capability.ticketsCreate,
+      Capability.ticketsManage,
+      Capability.map,
+    });
+    expect(caps.isPartial, isFalse);
+    expect(api.requests, hasLength(1));
+  });
+
+  test('read-only ticket token gets no write flags', () {
+    final caps = CapabilitiesRepository.fromAbilities(['tickets:read']);
+    expect(caps.can(Capability.ticketsRead), isTrue);
+    expect(caps.can(Capability.ticketsCreate), isFalse);
+    expect(caps.can(Capability.todos), isFalse);
+  });
+
+  test('old server without /api/me falls back to probes', () async {
+    final api = FakeApi()..on('GET', '/api/me', status: 404, body: {});
+    for (final p in probeEndpoints.values) {
+      api.on('GET', p, status: 403, body: {});
+    }
+    _allow(api, ['/api/todos']);
+    final fake = makeFakeClientWith(api, MemoryTokenStore('t'));
+    final caps = await CapabilitiesRepository(fake.client).load();
+    expect(caps.can(Capability.todos), isTrue);
+    expect(caps.can(Capability.hr), isFalse);
+  });
+
+  test('unreachable /api/me falls back to probes (partial)', () async {
+    final api = FakeApi()..on('GET', '/api/me', status: 500, body: {});
+    for (final p in probeEndpoints.values) {
+      api.on('GET', p, status: 500, body: {});
+    }
+    final fake = makeFakeClientWith(api, MemoryTokenStore('t'));
+    final caps = await CapabilitiesRepository(fake.client).load();
+    expect(caps.isPartial, isTrue);
+    expect(caps.can(Capability.ticketsRead), isTrue);
+  });
+
+  test('401 on /api/me is rethrown', () async {
+    final api = FakeApi()..on('GET', '/api/me', status: 401, body: {});
+    final fake = makeFakeClientWith(api, MemoryTokenStore('t'));
+    expect(
+      CapabilitiesRepository(fake.client).load(),
+      throwsA(isA<ApiFailure>()),
     );
   });
 }

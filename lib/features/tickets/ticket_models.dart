@@ -45,6 +45,32 @@ enum TicketPriority {
   }
 }
 
+/// `GET /api/tickets/meta`: server-owned labels for priorities and statuses.
+/// Keys are the canonical values; a missing key falls back to the built-in
+/// label so an old server (or a failed request) never breaks the form.
+class TicketMeta {
+  const TicketMeta({this.priorities = const {}, this.statuses = const {}});
+
+  factory TicketMeta.fromJson(Map<String, dynamic> json) => TicketMeta(
+    priorities: _labels(json['priorities']),
+    statuses: _labels(json['statuses']),
+  );
+
+  static const empty = TicketMeta();
+
+  final Map<String, String> priorities;
+  final Map<String, String> statuses;
+
+  String priorityLabel(TicketPriority p) => priorities[p.value] ?? p.label;
+
+  static Map<String, String> _labels(Object? raw) => {
+    if (raw is List)
+      for (final o in raw)
+        if (o is Map && o['value'] is String && o['label'] is String)
+          o['value'] as String: o['label'] as String,
+  };
+}
+
 /// Reactions accepted by the server (`+1,-1,heart,tada,rocket,eyes`).
 const commentReactions = ['+1', '-1', 'heart', 'tada', 'rocket', 'eyes'];
 

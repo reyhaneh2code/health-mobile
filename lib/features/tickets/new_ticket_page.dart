@@ -48,6 +48,12 @@ final FutureProvider<List<UnitRef>> targetUnitsProvider =
       (ref) => ref.watch(ticketRepositoryProvider).targetUnits(),
     );
 
+/// Server-provided option labels; falls back to the built-in ones.
+final FutureProvider<TicketMeta> ticketMetaProvider =
+    FutureProvider.autoDispose<TicketMeta>(
+      (ref) => ref.watch(ticketRepositoryProvider).meta(),
+    );
+
 class NewTicketPage extends ConsumerStatefulWidget {
   const NewTicketPage({super.key});
 
@@ -126,6 +132,7 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
   @override
   Widget build(BuildContext context) {
     final units = ref.watch(targetUnitsProvider);
+    final meta = ref.watch(ticketMetaProvider).value ?? TicketMeta.empty;
     return Scaffold(
       appBar: AppBar(
         title: const Text('تیکت جدید'),
@@ -133,13 +140,17 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
       ),
       body: units.when(
         loading: () => const LoadingView(),
-        error: (e, _) => _form(null, units: null),
-        data: (list) => _form(list.isEmpty ? null : list, units: list),
+        error: (e, _) => _form(null, meta, units: null),
+        data: (list) => _form(list.isEmpty ? null : list, meta, units: list),
       ),
     );
   }
 
-  Widget _form(List<UnitRef>? list, {required List<UnitRef>? units}) {
+  Widget _form(
+    List<UnitRef>? list,
+    TicketMeta meta, {
+    required List<UnitRef>? units,
+  }) {
     final manual = list == null;
     return Form(
       key: _formKey,
@@ -211,7 +222,7 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
           SegmentedButton<TicketPriority>(
             segments: [
               for (final p in TicketPriority.values)
-                ButtonSegment(value: p, label: Text(p.label)),
+                ButtonSegment(value: p, label: Text(meta.priorityLabel(p))),
             ],
             selected: {_priority},
             onSelectionChanged: (s) => setState(() => _priority = s.first),

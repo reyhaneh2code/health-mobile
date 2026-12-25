@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hdashboard/core/network/providers.dart';
 import 'package:hdashboard/core/storage/token_store.dart';
 import 'package:hdashboard/features/tickets/new_ticket_page.dart';
+import 'package:hdashboard/features/tickets/ticket_models.dart';
 import 'package:hdashboard/features/tickets/ticket_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -50,6 +51,47 @@ void main() {
     f.api.on('GET', '/api/tickets/target-units', body: _unitsPage());
     final u = await TicketRepository(f.client).targetUnits();
     expect(u.map((e) => e.id), [3]);
+  });
+
+  test('targetUnits reads the real unpaginated {data} shape', () async {
+    final f = makeFakeClient();
+    f.api.on(
+      'GET',
+      '/api/tickets/target-units',
+      body: {
+        'data': [
+          {'id': 3, 'name': 'مرکز بهداشت'},
+          {'id': 5, 'name': 'فناوری'},
+        ],
+      },
+    );
+    final u = await TicketRepository(f.client).targetUnits();
+    expect(u.map((e) => e.id), [3, 5]);
+  });
+
+  test('meta maps server labels and falls back when the call fails', () async {
+    final f = makeFakeClient();
+    f.api.on(
+      'GET',
+      '/api/tickets/meta',
+      body: {
+        'priorities': [
+          {'value': 'urgent', 'label': 'خیلی فوری'},
+        ],
+        'statuses': [
+          {'value': 'created', 'label': 'جدید'},
+        ],
+      },
+    );
+    final m = await TicketRepository(f.client).meta();
+    expect(m.priorityLabel(TicketPriority.urgent), 'خیلی فوری');
+    expect(m.priorityLabel(TicketPriority.low), TicketPriority.low.label);
+    expect(m.statuses['created'], 'جدید');
+
+    final g = makeFakeClient();
+    g.api.on('GET', '/api/tickets/meta', status: 404, body: {'message': 'x'});
+    final empty = await TicketRepository(g.client).meta();
+    expect(empty.priorities, isEmpty);
   });
 
   test('targetUnits falls back to /api/units and filters', () async {

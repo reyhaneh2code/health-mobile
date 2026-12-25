@@ -81,6 +81,17 @@ class TicketRepository {
     }
   }
 
+  /// `GET /api/tickets/meta`. Any failure (old server, no permission, offline)
+  /// yields [TicketMeta.empty], so callers use the built-in labels.
+  Future<TicketMeta> meta() async {
+    try {
+      return await _client.getOne('/api/tickets/meta', TicketMeta.fromJson);
+    } on ApiFailure catch (e) {
+      if (e.kind == ApiFailureKind.unauthorized) rethrow;
+      return TicketMeta.empty;
+    }
+  }
+
   static Map<String, dynamic> _unitJson(Map<String, dynamic> j) => j;
 
   List<UnitRef> _units(Paginated<Map<String, dynamic>> page) => [

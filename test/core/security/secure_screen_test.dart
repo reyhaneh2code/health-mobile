@@ -15,9 +15,7 @@ void main() {
             return null;
           },
         );
-    await t.pumpWidget(
-      const MaterialApp(home: SecureScreen(child: Text('x'))),
-    );
+    await t.pumpWidget(const MaterialApp(home: SecureScreen(child: Text('x'))));
     expect(calls, [true]);
     await t.pumpWidget(const MaterialApp(home: Text('y')));
     expect(calls, [true, false]);

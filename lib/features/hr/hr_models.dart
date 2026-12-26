@@ -11,7 +11,7 @@ Map<String, int> _counts(Object? raw) {
 
 /// `GET /api/hr/stats`: aggregates only, never personal data.
 class HrStats {
-  const HrStats({
+  const new({
     required this.totalPersonnel,
     required this.byUnit,
     required this.bySemat,
@@ -20,7 +20,7 @@ class HrStats {
     required this.byRadif,
   });
 
-  factory HrStats.fromJson(Map<String, dynamic> j) => HrStats(
+  factory fromJson(Map<String, dynamic> j) => HrStats(
     totalPersonnel: (j['total_personnel'] as num?)?.toInt() ?? 0,
     byUnit: _counts(j['by_unit']),
     bySemat: _counts(j['by_semat']),
@@ -39,9 +39,9 @@ class HrStats {
 
 /// One monthly bucket of a trend (`month` is Gregorian `YYYY-MM`).
 class TrendPoint {
-  const TrendPoint({required this.month, required this.count});
+  const new({required this.month, required this.count});
 
-  factory TrendPoint.fromJson(Map<String, dynamic> j) => TrendPoint(
+  factory fromJson(Map<String, dynamic> j) => TrendPoint(
     month: j['month'] as String? ?? '',
     count: (j['count'] as num?)?.toInt() ?? 0,
   );
@@ -63,9 +63,9 @@ class TrendPoint {
 
 /// `GET /api/hr/analytics/staffing-ratio`.
 class StaffingRatio {
-  const StaffingRatio({required this.byUnitType, required this.bySemat});
+  const new({required this.byUnitType, required this.bySemat});
 
-  factory StaffingRatio.fromJson(Map<String, dynamic> j) => StaffingRatio(
+  factory fromJson(Map<String, dynamic> j) => StaffingRatio(
     byUnitType: _counts(j['by_unit_type']),
     bySemat: _counts(j['by_semat']),
   );
@@ -76,9 +76,9 @@ class StaffingRatio {
 
 /// A unit without any assigned person (`GET /api/hr/vacancies`).
 class Vacancy {
-  const Vacancy({required this.id, required this.name});
+  const new({required this.id, required this.name});
 
-  factory Vacancy.fromJson(Map<String, dynamic> j) => Vacancy(
+  factory fromJson(Map<String, dynamic> j) => Vacancy(
     id: (j['id'] as num?)?.toInt() ?? 0,
     name: j['name'] as String? ?? '',
   );
@@ -89,7 +89,7 @@ class Vacancy {
 
 /// Vacancies plus the full count (the list is capped by the server).
 class VacancyList {
-  const VacancyList({required this.items, required this.total});
+  const new({required this.items, required this.total});
 
   final List<Vacancy> items;
   final int total;
@@ -97,7 +97,7 @@ class VacancyList {
 
 /// A node of the org chart. [children] is null until the subtree is loaded.
 class OrgNode {
-  const OrgNode({
+  const new({
     required this.id,
     required this.name,
     required this.personnelCount,
@@ -106,7 +106,7 @@ class OrgNode {
     this.children,
   });
 
-  factory OrgNode.fromJson(Map<String, dynamic> j) {
+  factory fromJson(Map<String, dynamic> j) {
     final kids = j['children'];
     final children = kids is List
         ? [

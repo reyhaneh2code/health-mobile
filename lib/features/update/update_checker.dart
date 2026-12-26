@@ -3,7 +3,7 @@ import 'package:hdashboard/features/update/app_version.dart';
 
 /// A newer release published on GitHub.
 class UpdateInfo {
-  const UpdateInfo({
+  const new({
     required this.version,
     required this.downloadUrl,
     required this.notes,
@@ -20,10 +20,8 @@ class UpdateInfo {
 /// installed version. Failures (offline, rate limit, private repo) are
 /// swallowed: an update hint must never break the app.
 class UpdateChecker {
-  UpdateChecker({
-    Dio? dio,
-    this.repo = 'reyhaneh2code/health-mobile',
-  }) : _dio = dio ?? Dio();
+  new({Dio? dio, this.repo = 'reyhaneh2code/health-mobile'})
+    : _dio = dio ?? Dio();
 
   final Dio _dio;
   final String repo;

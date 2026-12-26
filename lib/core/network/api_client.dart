@@ -10,7 +10,7 @@ import 'package:hdashboard/core/storage/token_store.dart';
 
 /// Shared HTTP client: bearer token, error mapping, response shapes.
 class ApiClient {
-  ApiClient({
+  new({
     required String baseUrl,
     required TokenStore tokenStore,
     Dio? dio,
@@ -211,7 +211,7 @@ class ApiClient {
 
 /// Result of [ApiClient.getConditional].
 class ConditionalResponse {
-  const ConditionalResponse({required this.notModified, this.body, this.etag});
+  const new({required this.notModified, this.body, this.etag});
 
   /// The server answered 304: reuse what you have.
   final bool notModified;
@@ -312,7 +312,7 @@ const _retried = 'retried';
 /// concurrent requests, because the server revokes the old token on success
 /// and answers 401 to a second refresh with it.
 class _AuthInterceptor extends Interceptor {
-  _AuthInterceptor(this._store, this._unauthorized, this._dio, this._clock);
+  new(this._store, this._unauthorized, this._dio, this._clock);
 
   final TokenStore _store;
   final StreamController<void> _unauthorized;
@@ -405,7 +405,7 @@ class _AuthInterceptor extends Interceptor {
     }
     final expiry = await _store.readExpiry();
     if (expiry == null || !expiry.isAfter(_clock().toUtc())) return null;
-    return _refresh();
+    return await _refresh();
   }
 
   void _notify(DioException err) {
@@ -417,7 +417,7 @@ class _AuthInterceptor extends Interceptor {
 
 /// Logs method, URL, status and `X-Request-Id`; never headers or bodies.
 class _LogInterceptor extends Interceptor {
-  _LogInterceptor(this._log);
+  new(this._log);
 
   final void Function(String line) _log;
 

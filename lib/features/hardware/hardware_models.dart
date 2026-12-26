@@ -1,6 +1,6 @@
 /// Read-only hardware record from `GET /api/hardware`.
 class Hardware {
-  const Hardware({
+  const new({
     required this.id,
     required this.pcName,
     this.nCode,
@@ -26,7 +26,7 @@ class Hardware {
     this.unitName,
   });
 
-  factory Hardware.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final person = json['person'];
     return Hardware(
       id: (json['id'] as num).toInt(),
@@ -86,13 +86,13 @@ class Hardware {
 
 /// `GET /api/hardware/stats`.
 class HardwareStats {
-  const HardwareStats({
+  const new({
     required this.total,
     required this.shutdown,
     required this.byType,
   });
 
-  factory HardwareStats.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final raw = json['by_type'];
     final byType = <String, int>{};
     if (raw is Map) {
@@ -114,7 +114,7 @@ class HardwareStats {
 
 /// One `{field, old, new}` entry of an audit.
 class AuditChange {
-  const AuditChange({required this.field, this.oldValue, this.newValue});
+  const new({required this.field, this.oldValue, this.newValue});
 
   final String field;
   final String? oldValue;
@@ -123,7 +123,7 @@ class AuditChange {
 
 /// A row of `GET /api/hardware/{id}/audits`.
 class HardwareAudit {
-  const HardwareAudit({
+  const new({
     required this.id,
     required this.actionLabel,
     required this.changes,
@@ -133,7 +133,7 @@ class HardwareAudit {
     this.userName,
   });
 
-  factory HardwareAudit.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final user = json['user'];
     return HardwareAudit(
       id: (json['id'] as num).toInt(),

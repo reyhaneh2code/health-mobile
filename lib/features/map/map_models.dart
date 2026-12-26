@@ -8,7 +8,7 @@ enum MapLayerKind { units, hardware, tickets }
 /// Only aggregate / asset data is kept: person fields that the hardware
 /// endpoint returns are intentionally dropped.
 class GeoPoint {
-  const GeoPoint({
+  const new({
     required this.kind,
     required this.position,
     required this.title,
@@ -29,7 +29,7 @@ class GeoPoint {
 
 /// A server-side cluster (low zoom): [count] units around [position].
 class GeoCluster {
-  const GeoCluster({required this.position, required this.count});
+  const new({required this.position, required this.count});
 
   final LatLng position;
   final int count;

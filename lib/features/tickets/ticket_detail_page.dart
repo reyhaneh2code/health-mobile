@@ -40,7 +40,7 @@ String ticketUserLabel(UserRef? ref, int? fallbackId) {
 }
 
 class TicketDetailPage extends ConsumerWidget {
-  const TicketDetailPage({required this.ticketId, super.key});
+  const new({required this.ticketId, super.key});
 
   final int ticketId;
 
@@ -70,7 +70,7 @@ class TicketDetailPage extends ConsumerWidget {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.ticket});
+  const new({required this.ticket});
 
   final TicketDetail ticket;
 
@@ -189,7 +189,7 @@ String formatFileSize(int bytes) {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({
+  const new({
     required this.label,
     required this.value,
     this.valueColor,
@@ -225,7 +225,7 @@ class _InfoRow extends StatelessWidget {
 }
 
 class _ActivityTile extends StatelessWidget {
-  const _ActivityTile({required this.activity});
+  const new({required this.activity});
 
   final TicketActivity activity;
 

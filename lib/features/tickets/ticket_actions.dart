@@ -23,7 +23,7 @@ enum TicketAction {
   edit('ویرایش', Icons.edit_outlined),
   delete('حذف', Icons.delete_outline);
 
-  const TicketAction(this.label, this.icon);
+  new(this.label, this.icon);
 
   final String label;
   final IconData icon;
@@ -99,7 +99,7 @@ String ticketActionErrorMessage(Object error) {
 
 /// Row of workflow buttons for [ticket]; empty when none is allowed.
 class TicketActionsBar extends ConsumerStatefulWidget {
-  const TicketActionsBar({required this.ticket, super.key});
+  const new({required this.ticket, super.key});
 
   final TicketDetail ticket;
 
@@ -296,7 +296,7 @@ final _assigneesProvider = FutureProvider.autoDispose
     });
 
 class _AssignDialog extends ConsumerStatefulWidget {
-  const _AssignDialog({required this.ticketId});
+  const new({required this.ticketId});
 
   final int ticketId;
 
@@ -378,14 +378,14 @@ class _AssignDialogState extends ConsumerState<_AssignDialog> {
 }
 
 class _ForwardResult {
-  const _ForwardResult(this.unitId, this.note);
+  const new(this.unitId, this.note);
 
   final int unitId;
   final String? note;
 }
 
 class _ForwardDialog extends ConsumerStatefulWidget {
-  const _ForwardDialog();
+  const new();
 
   @override
   ConsumerState<_ForwardDialog> createState() => _ForwardDialogState();
@@ -465,7 +465,7 @@ class _ForwardDialogState extends ConsumerState<_ForwardDialog> {
 }
 
 class _RejectDialog extends StatefulWidget {
-  const _RejectDialog();
+  const new();
 
   @override
   State<_RejectDialog> createState() => _RejectDialogState();
@@ -507,7 +507,7 @@ class _RejectDialogState extends State<_RejectDialog> {
 }
 
 class _EditResult {
-  const _EditResult(this.subject, this.content, this.priority);
+  const new(this.subject, this.content, this.priority);
 
   final String subject;
   final String content;
@@ -515,7 +515,7 @@ class _EditResult {
 }
 
 class _EditDialog extends StatefulWidget {
-  const _EditDialog({required this.ticket});
+  const new({required this.ticket});
 
   final TicketDetail ticket;
 

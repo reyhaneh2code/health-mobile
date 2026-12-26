@@ -6,7 +6,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 /// Camera scanner; pops with the interpreted [ScanResult].
 class HardwareScanPage extends StatefulWidget {
-  const HardwareScanPage({super.key});
+  const new({super.key});
 
   @override
   State<HardwareScanPage> createState() => _HardwareScanPageState();

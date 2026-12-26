@@ -56,10 +56,7 @@ void main() {
     test('same, older, pre-release or malformed give null', () {
       expect(UpdateChecker.parse(release(tag: 'v1.0.0'), installed), isNull);
       expect(UpdateChecker.parse(release(tag: 'v0.9.0'), installed), isNull);
-      expect(
-        UpdateChecker.parse(release(prerelease: true), installed),
-        isNull,
-      );
+      expect(UpdateChecker.parse(release(prerelease: true), installed), isNull);
       expect(UpdateChecker.parse(release(tag: 'nightly'), installed), isNull);
       expect(UpdateChecker.parse('oops', installed), isNull);
     });

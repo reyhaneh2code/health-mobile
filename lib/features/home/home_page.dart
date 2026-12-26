@@ -30,7 +30,7 @@ Future<void> confirmAndSignOut(BuildContext context, WidgetRef ref) async {
 
 /// Placeholder home; summary cards arrive later.
 class HomePage extends ConsumerWidget {
-  const HomePage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

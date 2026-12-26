@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Hardware list: stats, search, filters, infinite scroll (read-only).
 class HardwarePage extends ConsumerStatefulWidget {
-  const HardwarePage({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<HardwarePage> createState() => _HardwarePageState();
@@ -152,7 +152,7 @@ class _HardwarePageState extends ConsumerState<HardwarePage> {
 }
 
 class HardwareTile extends StatelessWidget {
-  const HardwareTile({required this.hardware, this.onTap, super.key});
+  const new({required this.hardware, this.onTap, super.key});
 
   final Hardware hardware;
   final VoidCallback? onTap;
@@ -186,7 +186,7 @@ class HardwareTile extends StatelessWidget {
 }
 
 class _Filters extends ConsumerWidget {
-  const _Filters({required this.state, required this.controller});
+  const new({required this.state, required this.controller});
 
   final HardwareListState state;
   final HardwareListController controller;
@@ -247,7 +247,7 @@ class _Filters extends ConsumerWidget {
 
 /// Total / shut down / per-type counters from `/api/hardware/stats`.
 class HardwareStatsCards extends ConsumerWidget {
-  const HardwareStatsCards({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -276,7 +276,7 @@ class HardwareStatsCards extends ConsumerWidget {
 }
 
 class _StatCard extends StatelessWidget {
-  const _StatCard({required this.label, required this.value});
+  const new({required this.label, required this.value});
 
   final String label;
   final int value;

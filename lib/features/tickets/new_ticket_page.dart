@@ -55,7 +55,7 @@ final FutureProvider<TicketMeta> ticketMetaProvider =
     );
 
 class NewTicketPage extends ConsumerStatefulWidget {
-  const NewTicketPage({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<NewTicketPage> createState() => _NewTicketPageState();
@@ -279,7 +279,7 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
 /// Small Jalali date chooser (year, month, day). Returns the end of the
 /// chosen day in local time; the repository sends it as ISO 8601 UTC.
 class _JalaliDateDialog extends StatefulWidget {
-  const _JalaliDateDialog({this.initial});
+  const new({this.initial});
 
   final DateTime? initial;
 

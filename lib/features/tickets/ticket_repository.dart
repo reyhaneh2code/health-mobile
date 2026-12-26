@@ -9,9 +9,9 @@ import 'package:hdashboard/features/tickets/ticket_models.dart';
 /// A user a ticket can be assigned to. Only an id and a display name; the
 /// national code is never shown.
 class AssigneeOption {
-  const AssigneeOption({required this.id, required this.name});
+  const new({required this.id, required this.name});
 
-  factory AssigneeOption.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final id = (json['id'] as num).toInt();
     final name = (json['name'] ?? json['display_name'])?.toString().trim();
     return AssigneeOption(
@@ -27,7 +27,7 @@ class AssigneeOption {
 /// All ticket and comment endpoints. Writes need the `tickets:write` token
 /// ability and the matching permission; the server answers 403 otherwise.
 class TicketRepository {
-  TicketRepository(this._client);
+  new(this._client);
 
   final ApiClient _client;
 

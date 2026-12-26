@@ -28,7 +28,7 @@ enum Capability {
 
 /// Immutable set of [Capability] values.
 class Capabilities {
-  const Capabilities(this.granted, {this.isPartial = false});
+  const new(this.granted, {this.isPartial = false});
 
   /// Nothing granted: signed out, or the probe has not finished.
   static const none = Capabilities({});

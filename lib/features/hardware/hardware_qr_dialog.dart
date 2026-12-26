@@ -22,7 +22,7 @@ Future<void> showHardwareQr(
 }
 
 class _QrDialog extends StatefulWidget {
-  const _QrDialog({required this.id, required this.name});
+  const new({required this.id, required this.name});
 
   final int id;
   final String name;
@@ -59,14 +59,8 @@ class _QrDialogState extends State<_QrDialog> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                QrImageView(
-                  data: HardwareLabel.encode(widget.id),
-                  size: 220,
-                ),
-                Text(
-                  widget.name,
-                  style: const TextStyle(color: Colors.black),
-                ),
+                QrImageView(data: HardwareLabel.encode(widget.id), size: 220),
+                Text(widget.name, style: const TextStyle(color: Colors.black)),
               ],
             ),
           ),

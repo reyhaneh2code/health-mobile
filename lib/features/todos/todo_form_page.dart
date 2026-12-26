@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Create (when [todo] is null) or edit a todo. Pops `true` when saved.
 class TodoFormPage extends ConsumerStatefulWidget {
-  const TodoFormPage({this.todo, this.initialDay, super.key});
+  const new({this.todo, this.initialDay, super.key});
 
   final Todo? todo;
 
@@ -200,7 +200,7 @@ class _TodoFormPageState extends ConsumerState<TodoFormPage> {
 }
 
 class _TimeTile extends StatelessWidget {
-  const _TimeTile({
+  const new({
     required this.label,
     required this.value,
     required this.onTap,

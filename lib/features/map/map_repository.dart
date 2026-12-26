@@ -7,7 +7,7 @@ import 'package:hdashboard/features/map/map_models.dart';
 /// The visible map area, rounded so that tiny pans reuse the same request.
 @immutable
 class MapViewport {
-  const MapViewport({
+  const new({
     required this.minLat,
     required this.minLng,
     required this.maxLat,
@@ -16,7 +16,7 @@ class MapViewport {
   });
 
   /// Builds a viewport, rounding the box outward to 2 decimals (~1 km).
-  factory MapViewport.rounded({
+  factory rounded({
     required double minLat,
     required double minLng,
     required double maxLat,
@@ -53,7 +53,7 @@ class MapViewport {
 
 /// Read-only GIS API (`gis:read`); aggregates and asset locations only.
 class MapRepository {
-  MapRepository(this._client);
+  new(this._client);
 
   final ApiClient _client;
 
@@ -70,10 +70,7 @@ class MapRepository {
       parseTickets(await _get('/api/gis/tickets', v));
 
   Future<Object?> _get(String path, MapViewport v, {bool withZoom = false}) =>
-      _client.get(
-        path,
-        query: {'bbox': v.bbox, if (withZoom) 'zoom': v.zoom},
-      );
+      _client.get(path, query: {'bbox': v.bbox, if (withZoom) 'zoom': v.zoom});
 }
 
 final mapRepositoryProvider = Provider<MapRepository>(

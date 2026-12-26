@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// every [unreadPollInterval], once more on return from the background,
 /// and stops while paused.
 class UnreadCountPoller extends ConsumerStatefulWidget {
-  const UnreadCountPoller({required this.child, super.key});
+  const new({required this.child, super.key});
 
   final Widget child;
 

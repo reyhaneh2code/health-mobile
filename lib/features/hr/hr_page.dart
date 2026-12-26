@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// Read-only HR dashboard: stats, trends and an expandable org chart.
 /// Shows aggregates only; no individual personnel data.
 class HrPage extends ConsumerWidget {
-  const HrPage({super.key});
+  const new({super.key});
 
   Future<void> _refresh(WidgetRef ref) async {
     ref
@@ -54,7 +54,7 @@ String _msg(Object e) =>
 
 /// Headline numbers and breakdowns.
 class HrStatsSection extends ConsumerWidget {
-  const HrStatsSection({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -88,7 +88,7 @@ class HrStatsSection extends ConsumerWidget {
 }
 
 class _Breakdown extends StatelessWidget {
-  const _Breakdown({required this.title, required this.data});
+  const new({required this.title, required this.data});
 
   final String title;
   final Map<String, int> data;
@@ -115,7 +115,7 @@ class _Breakdown extends StatelessWidget {
 }
 
 class _TrendCard extends ConsumerWidget {
-  const _TrendCard({required this.title, required this.headcount});
+  const new({required this.title, required this.headcount});
 
   final String title;
   final bool headcount;
@@ -149,7 +149,7 @@ class _TrendCard extends ConsumerWidget {
 
 /// Simple monthly bar chart (oldest month first), with Jalali month labels.
 class TrendBars extends StatelessWidget {
-  const TrendBars({required this.points, super.key});
+  const new({required this.points, super.key});
 
   final List<TrendPoint> points;
 
@@ -204,7 +204,7 @@ class TrendBars extends StatelessWidget {
 }
 
 class _VacanciesCard extends ConsumerWidget {
-  const _VacanciesCard();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -230,7 +230,7 @@ class _VacanciesCard extends ConsumerWidget {
 }
 
 class _OrgChartCard extends ConsumerWidget {
-  const _OrgChartCard();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -266,7 +266,7 @@ class _OrgChartCard extends ConsumerWidget {
 
 /// One org-chart unit; children are fetched when first expanded.
 class OrgNodeTile extends ConsumerStatefulWidget {
-  const OrgNodeTile({required this.node, super.key});
+  const new({required this.node, super.key});
 
   final OrgNode node;
 

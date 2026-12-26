@@ -9,7 +9,7 @@ import 'package:shamsi_date/shamsi_date.dart';
 enum TodoView { day, month }
 
 class TodosState {
-  const TodosState({
+  const new({
     required this.view,
     required this.day,
     this.items = const [],

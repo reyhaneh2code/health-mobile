@@ -10,7 +10,7 @@ import 'package:hdashboard/features/notifications/notifications_controller.dart'
 import 'package:material_ui/material_ui.dart';
 
 class NotificationsPage extends ConsumerStatefulWidget {
-  const NotificationsPage({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<NotificationsPage> createState() => _NotificationsPageState();
@@ -133,12 +133,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
 }
 
 class NotificationTile extends StatelessWidget {
-  const NotificationTile({
-    required this.notification,
-    this.now,
-    this.onTap,
-    super.key,
-  });
+  const new({required this.notification, this.now, this.onTap, super.key});
 
   final AppNotification notification;
   final DateTime? now;

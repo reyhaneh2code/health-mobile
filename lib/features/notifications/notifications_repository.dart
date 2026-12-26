@@ -5,7 +5,7 @@ import 'package:hdashboard/core/network/providers.dart';
 import 'package:hdashboard/features/notifications/notification_model.dart';
 
 class NotificationsRepository {
-  NotificationsRepository(this._client);
+  new(this._client);
 
   final ApiClient _client;
 

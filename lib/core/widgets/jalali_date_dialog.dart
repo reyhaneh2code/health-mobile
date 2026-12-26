@@ -15,7 +15,7 @@ Future<DateTime?> pickJalaliDate(
 );
 
 class JalaliDateDialog extends StatefulWidget {
-  const JalaliDateDialog({required this.title, this.initial, super.key});
+  const new({required this.title, this.initial, super.key});
 
   final DateTime? initial;
   final String title;

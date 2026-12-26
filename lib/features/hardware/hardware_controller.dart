@@ -7,7 +7,7 @@ import 'package:hdashboard/features/hardware/hardware_repository.dart';
 
 /// Filters applied to the hardware list.
 class HardwareFilter {
-  const HardwareFilter({this.search = '', this.type, this.shutdown, this.mark});
+  const new({this.search = '', this.type, this.shutdown, this.mark});
 
   final String search;
   final String? type;
@@ -31,7 +31,7 @@ class HardwareFilter {
 }
 
 class HardwareListState {
-  const HardwareListState({
+  const new({
     this.filter = const HardwareFilter(),
     this.items = const [],
     this.page = 0,

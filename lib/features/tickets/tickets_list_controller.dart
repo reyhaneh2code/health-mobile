@@ -12,7 +12,7 @@ enum TicketTab {
   closed('بسته'),
   all('همه');
 
-  const TicketTab(this.label);
+  new(this.label);
 
   final String label;
 
@@ -30,7 +30,7 @@ enum TicketTab {
 
 /// Tab and filters currently applied.
 class TicketFilter {
-  const TicketFilter({
+  const new({
     this.tab = TicketTab.assigned,
     this.status,
     this.priority,
@@ -69,7 +69,7 @@ class TicketFilter {
 
 /// Accumulated pages for the current [TicketFilter].
 class TicketsListState {
-  const TicketsListState({
+  const new({
     this.filter = const TicketFilter(),
     this.items = const [],
     this.page = 0,

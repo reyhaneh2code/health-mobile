@@ -7,13 +7,7 @@ import 'package:hdashboard/core/storage/token_store.dart';
 
 /// One request the fake server saw.
 class RecordedRequest {
-  const RecordedRequest(
-    this.method,
-    this.path,
-    this.headers,
-    this.query, [
-    this.data,
-  ]);
+  const new(this.method, this.path, this.headers, this.query, [this.data]);
   final String method;
   final String path;
   final Map<String, dynamic> headers;

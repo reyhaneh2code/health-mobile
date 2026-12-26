@@ -7,7 +7,7 @@ import 'package:hdashboard/features/hardware/hardware_models.dart';
 /// Read-only access to `/api/hardware` (needs `manage_hardware`).
 /// Hardware is never written from mobile (see docs/adr).
 class HardwareRepository {
-  HardwareRepository(this._client);
+  new(this._client);
 
   final ApiClient _client;
 

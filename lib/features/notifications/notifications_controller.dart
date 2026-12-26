@@ -8,7 +8,7 @@ import 'package:hdashboard/features/notifications/unread_count_controller.dart';
 
 /// Accumulated pages of notifications.
 class NotificationsState {
-  const NotificationsState({
+  const new({
     this.items = const [],
     this.page = 0,
     this.cursor,
@@ -91,7 +91,7 @@ class NotificationsController extends Notifier<NotificationsState> {
   Future<void> fetchNew() async {
     if (_fetchingNew || state.loading) return;
     final newest = state.items.isEmpty ? null : state.items.first.createdAt;
-    if (state.cursor == null && newest == null) return refresh();
+    if (state.cursor == null && newest == null) return await refresh();
     _fetchingNew = true;
     try {
       final repo = ref.read(notificationsRepositoryProvider);

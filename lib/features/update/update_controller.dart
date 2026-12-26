@@ -8,5 +8,5 @@ final updateCheckerProvider = Provider<UpdateChecker>((ref) => UpdateChecker());
 /// Newer release available, or null. Checked once per app session.
 final availableUpdateProvider = FutureProvider<UpdateInfo?>((ref) async {
   final info = await PackageInfo.fromPlatform();
-  return ref.read(updateCheckerProvider).check(info.version);
+  return await ref.read(updateCheckerProvider).check(info.version);
 });

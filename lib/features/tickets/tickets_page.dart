@@ -30,7 +30,7 @@ Color ticketPriorityColor(TicketPriority? p) => switch (p) {
 };
 
 class TicketsPage extends ConsumerStatefulWidget {
-  const TicketsPage({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<TicketsPage> createState() => _TicketsPageState();
@@ -146,7 +146,7 @@ class _TicketsPageState extends ConsumerState<TicketsPage> {
 }
 
 class _Tabs extends StatelessWidget {
-  const _Tabs({required this.state, required this.controller});
+  const new({required this.state, required this.controller});
 
   final TicketsListState state;
   final TicketsListController controller;
@@ -175,7 +175,7 @@ class _Tabs extends StatelessWidget {
 }
 
 class _FilterBar extends StatelessWidget {
-  const _FilterBar({required this.state, required this.controller});
+  const new({required this.state, required this.controller});
 
   final TicketsListState state;
   final TicketsListController controller;
@@ -233,7 +233,7 @@ class _FilterBar extends StatelessWidget {
 
 /// Server-side search over subject and ticket code, sent after a short pause.
 class _SearchField extends StatefulWidget {
-  const _SearchField({required this.controller});
+  const new({required this.controller});
 
   final TicketsListController controller;
 
@@ -293,7 +293,7 @@ class _SearchFieldState extends State<_SearchField> {
 
 /// Unit filter; hidden while the unit list loads or when it is unavailable.
 class _UnitFilter extends ConsumerWidget {
-  const _UnitFilter({required this.state, required this.controller});
+  const new({required this.state, required this.controller});
 
   final TicketsListState state;
   final TicketsListController controller;
@@ -320,7 +320,7 @@ class _UnitFilter extends ConsumerWidget {
 
 /// One ticket in the list.
 class TicketCard extends StatelessWidget {
-  const TicketCard({required this.ticket, this.now, this.onTap, super.key});
+  const new({required this.ticket, this.now, this.onTap, super.key});
 
   final Ticket ticket;
   final DateTime? now;
@@ -417,7 +417,7 @@ class TicketCard extends StatelessWidget {
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill({required this.text, required this.color});
+  const new({required this.text, required this.color});
 
   final String text;
   final Color color;

@@ -14,7 +14,7 @@ abstract class SeenStore {
 
 /// In-memory store for tests.
 class MemorySeenStore implements SeenStore {
-  MemorySeenStore([this._ids]);
+  new([this._ids]);
   List<String>? _ids;
 
   @override
@@ -33,7 +33,7 @@ class MemorySeenStore implements SeenStore {
 /// with backend B5, #45). The cheap `unread-count` call goes first; the list
 /// is only fetched when something is unread.
 class NotificationChecker {
-  NotificationChecker({
+  new({
     required this.fetchUnreadCount,
     required this.fetchLatest,
     required this.store,

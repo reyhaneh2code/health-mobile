@@ -235,7 +235,7 @@ void main() {
 }
 
 class _PageRoutingApi extends FakeApi {
-  _PageRoutingApi(this.pages);
+  new(this.pages);
   final Map<int, Map<String, dynamic>> pages;
 
   @override

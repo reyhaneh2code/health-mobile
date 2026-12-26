@@ -32,7 +32,7 @@ abstract class TileUrlStore {
 
 /// Secure-storage backed store (same dependency as the server address).
 class SecureTileUrlStore implements TileUrlStore {
-  SecureTileUrlStore([FlutterSecureStorage? storage])
+  new([FlutterSecureStorage? storage])
     : _storage = storage ?? const FlutterSecureStorage();
 
   static const _key = 'tile_url';
@@ -49,7 +49,7 @@ class SecureTileUrlStore implements TileUrlStore {
 
 /// In-memory store for tests.
 class MemoryTileUrlStore implements TileUrlStore {
-  MemoryTileUrlStore([this._value]);
+  new([this._value]);
   String? _value;
 
   @override
@@ -75,7 +75,7 @@ class TileUrlController extends AsyncNotifier<String> {
   Future<String> build() async {
     final stored = await ref.watch(tileUrlStoreProvider).read();
     final valid = stored == null ? null : normalizeTileTemplate(stored);
-    return valid ?? ref.watch(defaultTileUrlProvider);
+    return await (valid ?? ref.watch(defaultTileUrlProvider));
   }
 
   /// Saves [input]; an empty value resets to the default. Returns false when

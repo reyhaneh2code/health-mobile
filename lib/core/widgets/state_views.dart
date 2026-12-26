@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Centered progress indicator.
 class LoadingView extends StatelessWidget {
-  const LoadingView({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) =>
@@ -11,7 +11,7 @@ class LoadingView extends StatelessWidget {
 
 /// Empty state with an icon and message.
 class EmptyView extends StatelessWidget {
-  const EmptyView({
+  const new({
     this.message = 'موردی برای نمایش وجود ندارد.',
     this.icon = Icons.inbox_outlined,
     super.key,
@@ -45,7 +45,7 @@ class EmptyView extends StatelessWidget {
 
 /// Error state with a retry button.
 class ErrorView extends StatelessWidget {
-  const ErrorView({required this.message, this.onRetry, super.key});
+  const new({required this.message, this.onRetry, super.key});
 
   final String message;
   final VoidCallback? onRetry;

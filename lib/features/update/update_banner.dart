@@ -5,7 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 /// «نسخه جدید موجود است» banner with a download link; empty when up to date.
 class UpdateBanner extends ConsumerWidget {
-  const UpdateBanner({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

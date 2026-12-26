@@ -19,7 +19,7 @@ final unreadPollingEnabledProvider = Provider<bool>((ref) => true);
 /// Sends the last `ETag` as `If-None-Match`; a 304 answers with the previous
 /// count and costs no body (B5, #45). The validator is kept in memory only.
 class UnreadCountRepository {
-  UnreadCountRepository(this._client);
+  new(this._client);
 
   final ApiClient _client;
   String? _etag;

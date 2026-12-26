@@ -3,7 +3,7 @@ import 'package:hdashboard/features/notifications/notification_destination.dart'
 import 'package:hdashboard/features/notifications/notification_model.dart';
 
 /// Shows system notifications for [AppNotification]s.
-// ignore: one_member_abstracts, swapped for a fake in tests
+// Abstract so tests can swap in a fake.
 abstract class LocalNotifier {
   Future<void> show(List<AppNotification> items);
 }
@@ -40,7 +40,7 @@ List<({int id, String title, String body, String? payload})> planAlerts(
 
 /// Real implementation on top of `flutter_local_notifications`.
 class PluginLocalNotifier implements LocalNotifier {
-  PluginLocalNotifier([FlutterLocalNotificationsPlugin? plugin])
+  new([FlutterLocalNotificationsPlugin? plugin])
     : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   final FlutterLocalNotificationsPlugin _plugin;

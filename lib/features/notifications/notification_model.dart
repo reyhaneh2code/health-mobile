@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// One in-app notification (`GET /api/notifications`).
 class AppNotification {
-  const AppNotification({
+  const new({
     required this.id,
     required this.type,
     required this.title,
@@ -16,7 +16,7 @@ class AppNotification {
     this.createdAt,
   });
 
-  factory AppNotification.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     return AppNotification(
       id: json['id'].toString(),
       type: (json['type'] as String?) ?? '',

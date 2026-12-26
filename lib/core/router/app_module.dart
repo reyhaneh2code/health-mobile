@@ -21,7 +21,7 @@ enum AppModule {
   todos('/todos', 'کارها', Icons.checklist_outlined, Icons.checklist),
   more('/more', 'بیشتر', Icons.menu, Icons.menu_open);
 
-  const AppModule(this.path, this.label, this.icon, this.selectedIcon);
+  new(this.path, this.label, this.icon, this.selectedIcon);
 
   final String path;
   final String label;

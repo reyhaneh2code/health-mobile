@@ -76,7 +76,7 @@ String commentErrorMessage(Object error) {
 
 /// Comment thread of one ticket: list, composer, edit/delete, reactions.
 class CommentsSection extends ConsumerStatefulWidget {
-  const CommentsSection({required this.ticketId, super.key});
+  const new({required this.ticketId, super.key});
 
   final int ticketId;
 
@@ -410,7 +410,7 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
 }
 
 class _CommentNode extends StatelessWidget {
-  const _CommentNode({
+  const new({
     required this.comment,
     required this.depth,
     required this.rootId,
@@ -542,7 +542,7 @@ class _CommentNode extends StatelessWidget {
 }
 
 class _ReactionChip extends StatelessWidget {
-  const _ReactionChip({
+  const new({
     required this.emoji,
     required this.count,
     required this.selected,

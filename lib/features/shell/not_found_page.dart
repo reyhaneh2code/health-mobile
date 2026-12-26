@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// In-app 404 for unknown or unavailable routes.
 class NotFoundPage extends StatelessWidget {
-  const NotFoundPage({required this.location, super.key});
+  const new({required this.location, super.key});
 
   final String location;
 

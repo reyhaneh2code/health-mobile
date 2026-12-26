@@ -25,10 +25,10 @@ class CacheEntries extends Table {
 /// SQLite store for the offline read cache (tickets, notifications, todos).
 @DriftDatabase(tables: [CacheEntries])
 class CacheDatabase extends _$CacheDatabase {
-  CacheDatabase(super.e);
+  new(super.e);
 
   /// Opens (lazily) the on-disk database in the app's private directory.
-  CacheDatabase.persistent() : super(_openFile());
+  new persistent() : super(_openFile());
 
   @override
   int get schemaVersion => 1;

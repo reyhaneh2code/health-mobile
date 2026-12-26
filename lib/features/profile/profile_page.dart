@@ -17,9 +17,9 @@ import 'package:package_info_plus/package_info_plus.dart';
 /// Signed-in user as returned by `GET /api/user`. The backend returns the
 /// raw `User` model (`id`, `n_code`, ...); every field is optional here.
 class UserProfile {
-  const UserProfile({this.id, this.nCode});
+  const new({this.id, this.nCode});
 
-  factory UserProfile.fromJson(Map<String, dynamic> json) => UserProfile(
+  factory fromJson(Map<String, dynamic> json) => UserProfile(
     id: json['id'] is num ? (json['id'] as num).toInt() : null,
     nCode: json['n_code']?.toString(),
   );
@@ -44,7 +44,7 @@ final appVersionProvider = FutureProvider<String>((ref) async {
 
 /// "More" tab: profile, theme, server address, version, logout.
 class ProfilePage extends ConsumerWidget {
-  const ProfilePage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

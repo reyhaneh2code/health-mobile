@@ -10,11 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// One attachment row: tap to preview (images in-app, PDF and other files in
 /// an installed app) and a share button for saving/sending the file.
 class AttachmentTile extends ConsumerStatefulWidget {
-  const AttachmentTile({
-    required this.ticketId,
-    required this.attachment,
-    super.key,
-  });
+  const new({required this.ticketId, required this.attachment, super.key});
 
   final int ticketId;
   final Attachment attachment;
@@ -105,11 +101,7 @@ class _AttachmentTileState extends ConsumerState<AttachmentTile> {
 
 /// Full-screen zoomable image preview.
 class AttachmentImagePage extends StatelessWidget {
-  const AttachmentImagePage({
-    required this.file,
-    required this.title,
-    super.key,
-  });
+  const new({required this.file, required this.title, super.key});
 
   final File file;
   final String title;

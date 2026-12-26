@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// «آدرس سرور»: edit, test and save the h-dashboard address before login.
 class ServerSettingsPage extends ConsumerStatefulWidget {
-  const ServerSettingsPage({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<ServerSettingsPage> createState() => _ServerSettingsPageState();

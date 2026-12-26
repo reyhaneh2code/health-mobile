@@ -95,7 +95,7 @@ void main() {
 class _StubService extends AttachmentService {
   // The base class takes a private positional parameter.
   // ignore: use_super_parameters
-  _StubService(ApiClient client, this.opened, this.shared) : super(client);
+  new(ApiClient client, this.opened, this.shared) : super(client);
 
   final List<String> opened;
   final List<String> shared;

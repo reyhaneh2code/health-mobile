@@ -13,7 +13,7 @@ abstract class ThemeModeStore {
 /// Secure-storage backed store (no extra storage dependency, as for the
 /// server address).
 class SecureThemeModeStore implements ThemeModeStore {
-  SecureThemeModeStore([FlutterSecureStorage? storage])
+  new([FlutterSecureStorage? storage])
     : _storage = storage ?? const FlutterSecureStorage();
 
   static const _key = 'theme_mode';
@@ -40,7 +40,7 @@ class SecureThemeModeStore implements ThemeModeStore {
 
 /// In-memory store for tests.
 class MemoryThemeModeStore implements ThemeModeStore {
-  MemoryThemeModeStore([this._value]);
+  new([this._value]);
   String? _value;
 
   @override

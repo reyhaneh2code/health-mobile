@@ -16,7 +16,7 @@ abstract class AlertsPrefStore {
 
 /// Secure-storage backed preference.
 class SecureAlertsPrefStore implements AlertsPrefStore {
-  SecureAlertsPrefStore([FlutterSecureStorage? storage])
+  new([FlutterSecureStorage? storage])
     : _storage = storage ?? const FlutterSecureStorage();
 
   static const _key = 'background_alerts';
@@ -43,7 +43,7 @@ class SecureAlertsPrefStore implements AlertsPrefStore {
 
 /// In-memory preference for tests.
 class MemoryAlertsPrefStore implements AlertsPrefStore {
-  MemoryAlertsPrefStore({this.enabled = true});
+  new({this.enabled = true});
   bool enabled;
 
   @override

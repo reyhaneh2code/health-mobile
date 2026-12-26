@@ -36,7 +36,7 @@ String safeFileName(String name) {
 /// only ever live in the app's temp directory and are deleted when the
 /// preview closes and on the next app start ([clear]).
 class AttachmentService {
-  AttachmentService(
+  new(
     this._client, {
     Future<Directory> Function()? tempDir,
     Future<void> Function(String path)? opener,
@@ -101,7 +101,7 @@ class AttachmentService {
 
 /// No app could open the file.
 class AttachmentOpenException implements Exception {
-  const AttachmentOpenException();
+  const new();
 
   @override
   String toString() => 'برنامه‌ای برای باز کردن این فایل پیدا نشد.';

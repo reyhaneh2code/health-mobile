@@ -20,7 +20,7 @@ const probeEndpoints = <Capability, String>{
 };
 
 class CapabilitiesRepository {
-  CapabilitiesRepository(this._client);
+  new(this._client);
 
   final ApiClient _client;
 
@@ -37,7 +37,7 @@ class CapabilitiesRepository {
       if (f.kind == ApiFailureKind.unauthorized) rethrow;
       // No /api/me (old server), offline or 5xx: probe; undecided modules
       // stay visible and flagged partial.
-      return probe();
+      return await probe();
     }
   }
 
@@ -112,7 +112,7 @@ final capabilitiesRepositoryProvider = Provider<CapabilitiesRepository>(
 final capabilitiesProvider = FutureProvider<Capabilities>((ref) async {
   final status = ref.watch(authControllerProvider);
   if (status != AuthStatus.signedIn) return Capabilities.none;
-  return ref.read(capabilitiesRepositoryProvider).load();
+  return await ref.read(capabilitiesRepositoryProvider).load();
 });
 
 /// Synchronous view for the UI: [Capabilities.baseline] while probing.

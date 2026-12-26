@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// Bottom navigation around the module branches. Back on a non-home tab
 /// returns to the home tab before the app exits.
 class MainShell extends ConsumerWidget {
-  const MainShell({required this.shell, required this.modules, super.key});
+  const new({required this.shell, required this.modules, super.key});
 
   final StatefulNavigationShell shell;
   final List<AppModule> modules;

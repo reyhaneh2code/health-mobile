@@ -2,7 +2,7 @@ import 'package:hdashboard/features/tickets/ticket_models.dart' show UnitRef;
 
 /// A calendar to-do from `GET /api/todos`.
 class Todo {
-  const Todo({
+  const new({
     required this.id,
     required this.title,
     required this.isCompleted,
@@ -11,7 +11,7 @@ class Todo {
     this.unit,
   });
 
-  factory Todo.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final unit = json['unit'];
     return Todo(
       id: (json['id'] as num).toInt(),

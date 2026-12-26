@@ -16,7 +16,7 @@ abstract class TokenStore {
 
 /// Keystore-backed token storage (flutter_secure_storage).
 class SecureTokenStore implements TokenStore {
-  SecureTokenStore([FlutterSecureStorage? storage])
+  new([FlutterSecureStorage? storage])
     : _storage = storage ?? const FlutterSecureStorage();
 
   static const _key = 'auth_token';
@@ -54,7 +54,7 @@ class SecureTokenStore implements TokenStore {
 
 /// In-memory store for tests.
 class MemoryTokenStore implements TokenStore {
-  MemoryTokenStore([this._token, this._expiresAt]);
+  new([this._token, this._expiresAt]);
   String? _token;
   DateTime? _expiresAt;
 

@@ -9,7 +9,7 @@ const _channel = MethodChannel('ir.abharhealth.hdashboard/secure');
 /// screen the window gets `FLAG_SECURE`, blocking screenshots and the
 /// recents-thumbnail. Reference counted so nested/overlapping pages are safe.
 class SecureScreen extends StatefulWidget {
-  const SecureScreen({required this.child, super.key});
+  const new({required this.child, super.key});
 
   final Widget child;
 

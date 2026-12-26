@@ -8,7 +8,7 @@ import 'package:shamsi_date/shamsi_date.dart';
 
 /// Reads `GET /api/todos` (needs the `calendar` permission).
 class TodoRepository {
-  TodoRepository(this._client);
+  new(this._client);
 
   final ApiClient _client;
 
@@ -40,7 +40,7 @@ class TodoRepository {
     } on ApiFailure catch (e) {
       if (e.kind != ApiFailureKind.validation) rethrow;
     }
-    return _legacyMonth(range);
+    return await _legacyMonth(range);
   }
 
   Future<List<Todo>> _legacyMonth(

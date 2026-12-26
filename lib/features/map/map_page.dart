@@ -35,7 +35,7 @@ IconData _layerIcon(MapLayerKind k) => switch (k) {
 /// Read-only map of units (clustered when zoomed out) with optional
 /// hardware and ticket layers. Aggregates only; no disease data is written.
 class MapPage extends ConsumerStatefulWidget {
-  const MapPage({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<MapPage> createState() => _MapPageState();
@@ -245,7 +245,7 @@ class _MapPageState extends ConsumerState<MapPage> {
 }
 
 class _LayerBar extends ConsumerWidget {
-  const _LayerBar({required this.available, required this.enabled});
+  const new({required this.available, required this.enabled});
 
   final List<MapLayerKind> available;
   final Set<MapLayerKind> enabled;
@@ -274,7 +274,7 @@ class _LayerBar extends ConsumerWidget {
 }
 
 class _TileDialog extends ConsumerStatefulWidget {
-  const _TileDialog({required this.controller});
+  const new({required this.controller});
 
   final TextEditingController controller;
 

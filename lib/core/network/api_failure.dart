@@ -24,7 +24,7 @@ enum ApiFailureKind {
 
 /// A single error type for every failed API call.
 class ApiFailure implements Exception {
-  const ApiFailure({
+  const new({
     required this.kind,
     required this.message,
     this.statusCode,

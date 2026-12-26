@@ -1,6 +1,6 @@
 /// A page of [T] with Laravel pagination info.
 class Paginated<T> {
-  const Paginated({
+  const new({
     required this.items,
     required this.currentPage,
     required this.lastPage,
@@ -17,10 +17,7 @@ class Paginated<T> {
   /// - custom `{data, meta}` (comments, hardware);
   /// - incremental feed `{data, meta: {next_since, next_cursor, has_more}}`
   ///   (`GET /api/notifications?since=` or `?cursor=`).
-  factory Paginated.fromJson(
-    Object? json,
-    T Function(Map<String, dynamic> item) parse,
-  ) {
+  factory fromJson(Object? json, T Function(Map<String, dynamic> item) parse) {
     if (json is List) {
       final items = json.cast<Map<String, dynamic>>().map(parse).toList();
       return Paginated(

@@ -18,11 +18,7 @@ const allowedAttachmentExtensions = ['jpg', 'jpeg', 'png', 'pdf', 'zip', 'rar'];
 
 /// A file chosen on the device, ready to upload.
 class PickedAttachment {
-  const PickedAttachment({
-    required this.path,
-    required this.name,
-    required this.size,
-  });
+  const new({required this.path, required this.name, required this.size});
 
   final String path;
   final String name;
@@ -97,7 +93,7 @@ class DevicePicker implements AttachmentPicker {
       maxWidth: 1920,
       maxHeight: 1920,
     );
-    return x == null ? null : _from(x);
+    return x == null ? null : await _from(x);
   }
 
   @override
@@ -136,11 +132,7 @@ final attachmentPickerProvider = Provider<AttachmentPicker>(
 /// Upload card on the ticket page: camera, gallery and file buttons, a
 /// progress bar with cancel. Not shown on a closed ticket.
 class AttachmentUploader extends ConsumerStatefulWidget {
-  const AttachmentUploader({
-    required this.ticketId,
-    required this.existingCount,
-    super.key,
-  });
+  const new({required this.ticketId, required this.existingCount, super.key});
 
   final int ticketId;
   final int existingCount;

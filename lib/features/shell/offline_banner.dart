@@ -21,7 +21,7 @@ String syncAgeText(DateTime syncedAt, DateTime now) {
 
 /// Shown above the content while a list came from the offline cache.
 class OfflineBanner extends ConsumerWidget {
-  const OfflineBanner({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

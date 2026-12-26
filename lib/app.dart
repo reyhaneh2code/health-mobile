@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Root widget of the app.
 class App extends ConsumerWidget {
-  const App({required this.config, super.key});
+  const new({required this.config, super.key});
 
   final AppConfig config;
 

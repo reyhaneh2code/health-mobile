@@ -14,7 +14,7 @@ import '../../support/fake_api.dart';
 import '../../support/test_container.dart';
 
 class _FakePicker implements AttachmentPicker {
-  _FakePicker(this.result);
+  new(this.result);
   final List<PickedAttachment> result;
 
   @override

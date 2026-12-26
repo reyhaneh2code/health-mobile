@@ -28,7 +28,7 @@ String loginErrorMessage(ApiFailure f) => switch (f.kind) {
 };
 
 class LoginPage extends ConsumerStatefulWidget {
-  const LoginPage({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<LoginPage> createState() => _LoginPageState();

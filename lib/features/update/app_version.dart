@@ -4,13 +4,12 @@ import 'package:flutter/foundation.dart';
 /// pre-release suffix after `-` are ignored for ordering).
 @immutable
 class AppVersion implements Comparable<AppVersion> {
-  const AppVersion(this.major, this.minor, this.patch);
+  const new(this.major, this.minor, this.patch);
 
   /// Parses `1.2.3`, `v1.2.3` or `1.2.3+4`. Returns null when malformed.
   static AppVersion? tryParse(String raw) {
-    final match = RegExp(
-      r'^v?(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$',
-    ).firstMatch(raw.trim());
+    final match = RegExp(r'^v?(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$')
+        .firstMatch(raw.trim());
     if (match == null) return null;
     return AppVersion(
       int.parse(match.group(1)!),

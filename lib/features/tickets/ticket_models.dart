@@ -6,7 +6,7 @@ enum TicketStatus {
   completed('completed'),
   rejected('rejected');
 
-  const TicketStatus(this.value);
+  new(this.value);
 
   final String value;
 
@@ -32,7 +32,7 @@ enum TicketPriority {
   normal('normal', 'عادی'),
   urgent('urgent', 'فوری');
 
-  const TicketPriority(this.value, this.label);
+  new(this.value, this.label);
 
   final String value;
   final String label;
@@ -49,9 +49,9 @@ enum TicketPriority {
 /// Keys are the canonical values; a missing key falls back to the built-in
 /// label so an old server (or a failed request) never breaks the form.
 class TicketMeta {
-  const TicketMeta({this.priorities = const {}, this.statuses = const {}});
+  const new({this.priorities = const {}, this.statuses = const {}});
 
-  factory TicketMeta.fromJson(Map<String, dynamic> json) => TicketMeta(
+  factory fromJson(Map<String, dynamic> json) => TicketMeta(
     priorities: _labels(json['priorities']),
     statuses: _labels(json['statuses']),
   );
@@ -76,9 +76,9 @@ const commentReactions = ['+1', '-1', 'heart', 'tada', 'rocket', 'eyes'];
 
 /// `{id, name}` of a unit.
 class UnitRef {
-  const UnitRef({required this.id, required this.name});
+  const new({required this.id, required this.name});
 
-  factory UnitRef.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       UnitRef(id: _int(json['id']), name: (json['name'] as String?) ?? '');
 
   final int id;
@@ -87,14 +87,14 @@ class UnitRef {
 
 /// A ticket actor (`TicketActorResource`: author, assignee, commenter).
 class UserRef {
-  const UserRef({
+  const new({
     required this.id,
     required this.nCode,
     this.name,
     this.isActive = true,
   });
 
-  factory UserRef.fromJson(Map<String, dynamic> json) => UserRef(
+  factory fromJson(Map<String, dynamic> json) => UserRef(
     id: _int(json['id']),
     nCode: (json['n_code'] as String?) ?? '',
     name: json['name'] as String?,
@@ -113,7 +113,7 @@ class UserRef {
 
 /// A ticket in the list (`TicketResource`).
 class Ticket {
-  const Ticket({
+  const new({
     required this.id,
     required this.ticketCode,
     required this.subject,
@@ -134,7 +134,7 @@ class Ticket {
     this.attachments = const [],
   });
 
-  factory Ticket.fromJson(Map<String, dynamic> json) => Ticket(
+  factory fromJson(Map<String, dynamic> json) => Ticket(
     id: _int(json['id']),
     ticketCode: (json['ticket_code'] as String?) ?? '',
     subject: (json['subject'] as String?) ?? '',
@@ -187,7 +187,7 @@ class Ticket {
 /// A single ticket (`TicketDetailResource`): the list shape plus `content`
 /// and `activities`.
 class TicketDetail extends Ticket {
-  const TicketDetail({
+  const new({
     required super.id,
     required super.ticketCode,
     required super.subject,
@@ -210,7 +210,7 @@ class TicketDetail extends Ticket {
     this.activities = const [],
   });
 
-  factory TicketDetail.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final base = Ticket.fromJson(json);
     return TicketDetail(
       id: base.id,
@@ -245,7 +245,7 @@ class TicketDetail extends Ticket {
 /// One row of a ticket's activity timeline. Only [id] and [action] are
 /// guaranteed; the rest is read defensively.
 class TicketActivity {
-  const TicketActivity({
+  const new({
     required this.id,
     required this.action,
     this.description,
@@ -254,7 +254,7 @@ class TicketActivity {
     this.user,
   });
 
-  factory TicketActivity.fromJson(Map<String, dynamic> json) => TicketActivity(
+  factory fromJson(Map<String, dynamic> json) => TicketActivity(
     id: _int(json['id']),
     action: (json['action'] as String?) ?? '',
     description: json['description'] as String?,
@@ -286,7 +286,7 @@ class TicketActivity {
 
 /// `AttachmentResource`: `url` is the only supported download reference.
 class Attachment {
-  const Attachment({
+  const new({
     required this.id,
     required this.fileName,
     required this.fileSize,
@@ -297,7 +297,7 @@ class Attachment {
     this.createdAt,
   });
 
-  factory Attachment.fromJson(Map<String, dynamic> json) => Attachment(
+  factory fromJson(Map<String, dynamic> json) => Attachment(
     id: _int(json['id']),
     ticketId: json['ticket_id'] == null ? null : _int(json['ticket_id']),
     userId: json['user_id'] == null ? null : _int(json['user_id']),
@@ -320,13 +320,13 @@ class Attachment {
 
 /// One user's reaction on a comment.
 class Reaction {
-  const Reaction({
+  const new({
     required this.commentId,
     required this.userId,
     required this.reaction,
   });
 
-  factory Reaction.fromJson(Map<String, dynamic> json) => Reaction(
+  factory fromJson(Map<String, dynamic> json) => Reaction(
     commentId: _int(json['comment_id']),
     userId: _int(json['user_id']),
     reaction: (json['reaction'] as String?) ?? '',
@@ -339,7 +339,7 @@ class Reaction {
 
 /// A ticket comment (or a system event line when [isSystem]).
 class TicketComment {
-  const TicketComment({
+  const new({
     required this.id,
     required this.ticketId,
     required this.userId,
@@ -354,7 +354,7 @@ class TicketComment {
     this.children = const [],
   });
 
-  factory TicketComment.fromJson(Map<String, dynamic> json) => TicketComment(
+  factory fromJson(Map<String, dynamic> json) => TicketComment(
     id: _int(json['id']),
     ticketId: _int(json['ticket_id']),
     parentId: json['parent_id'] == null ? null : _int(json['parent_id']),

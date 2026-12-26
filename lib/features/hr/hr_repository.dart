@@ -8,7 +8,7 @@ import 'package:hdashboard/features/hr/hr_models.dart';
 /// Deliberately does not call `/api/hr/personnel*`: those expose individual
 /// people and need extra permissions, which the app does not surface.
 class HrRepository {
-  HrRepository(this._client);
+  new(this._client);
 
   final ApiClient _client;
 

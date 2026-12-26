@@ -12,14 +12,14 @@ enum AppEnv {
 
 /// Build-time configuration read from `--dart-define` values.
 class AppConfig {
-  const AppConfig({
+  const new({
     required this.env,
     required this.apiBaseUrl,
     required this.sentryDsn,
   });
 
   /// Reads the compile-time defines (see `env/*.json`).
-  factory AppConfig.fromEnvironment() => AppConfig(
+  factory fromEnvironment() => AppConfig(
     env: AppEnv.parse(const String.fromEnvironment('ENV', defaultValue: 'dev')),
     apiBaseUrl: const String.fromEnvironment('API_BASE_URL'),
     sentryDsn: const String.fromEnvironment('SENTRY_DSN'),

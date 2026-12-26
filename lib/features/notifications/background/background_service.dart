@@ -21,7 +21,7 @@ const backgroundCheckInterval = Duration(minutes: 15);
 
 /// Secure-storage backed [SeenStore].
 class SecureSeenStore implements SeenStore {
-  SecureSeenStore([FlutterSecureStorage? storage])
+  new([FlutterSecureStorage? storage])
     : _storage = storage ?? const FlutterSecureStorage();
 
   static const _key = 'notified_ids';

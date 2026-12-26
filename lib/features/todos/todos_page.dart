@@ -28,7 +28,7 @@ String todoTimeRange(Todo t) {
 }
 
 class TodosPage extends ConsumerWidget {
-  const TodosPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -124,7 +124,7 @@ class TodosPage extends ConsumerWidget {
 }
 
 class _MonthList extends StatelessWidget {
-  const _MonthList({required this.state, required this.controller});
+  const new({required this.state, required this.controller});
 
   final TodosState state;
   final TodosController controller;
@@ -176,7 +176,7 @@ Future<void> openTodoForm(
 }
 
 class TodoTile extends StatelessWidget {
-  const TodoTile({required this.todo, required this.controller, super.key});
+  const new({required this.todo, required this.controller, super.key});
 
   final Todo todo;
   final TodosController controller;

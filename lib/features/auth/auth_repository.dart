@@ -6,7 +6,7 @@ import 'package:hdashboard/core/network/providers.dart';
 /// What login hands back: the bearer token and, when the server says so,
 /// when it dies (`expires_at`, or `expires_in` seconds from `now`).
 class LoginResult {
-  const LoginResult(this.token, [this.expiresAt]);
+  const new(this.token, [this.expiresAt]);
   final String token;
   final DateTime? expiresAt;
 }
@@ -28,7 +28,7 @@ DateTime? parseTokenExpiry(Object? body, {DateTime? now}) {
 
 /// Talks to `POST /api/login`.
 class AuthRepository {
-  AuthRepository(this._client);
+  new(this._client);
 
   final ApiClient _client;
 

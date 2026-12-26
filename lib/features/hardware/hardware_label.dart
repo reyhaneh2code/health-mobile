@@ -1,18 +1,18 @@
 /// Result of interpreting a scanned code.
 sealed class ScanResult {
-  const ScanResult();
+  const new();
 }
 
 /// A label printed by this app: open the hardware directly.
 class ScanHardwareId extends ScanResult {
-  const ScanHardwareId(this.id);
+  const new(this.id);
 
   final int id;
 }
 
 /// Any other code (MAC, PC name, ...): search for it.
 class ScanSearch extends ScanResult {
-  const ScanSearch(this.query);
+  const new(this.query);
 
   final String query;
 }

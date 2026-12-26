@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Read-only detail of a hardware record plus its change history.
 class HardwareDetailPage extends ConsumerWidget {
-  const HardwareDetailPage({required this.hardwareId, super.key});
+  const new({required this.hardwareId, super.key});
 
   final int hardwareId;
 
@@ -108,7 +108,7 @@ class HardwareDetailPage extends ConsumerWidget {
 
 /// Audit history with a "load more" button.
 class HardwareAuditList extends ConsumerStatefulWidget {
-  const HardwareAuditList({required this.hardwareId, super.key});
+  const new({required this.hardwareId, super.key});
 
   final int hardwareId;
 
@@ -183,7 +183,7 @@ class _HardwareAuditListState extends ConsumerState<HardwareAuditList> {
 }
 
 class _AuditTile extends StatelessWidget {
-  const _AuditTile({required this.audit});
+  const new({required this.audit});
 
   final HardwareAudit audit;
 

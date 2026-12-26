@@ -5,7 +5,7 @@
 /// `additionalProperties`, `anyOf`, `oneOf`, `allOf`, `const`, `enum`,
 /// `minimum` and `format: date-time`. Unknown keywords are ignored.
 class JsonSchemaValidator {
-  JsonSchemaValidator(this.document);
+  new(this.document);
 
   /// The whole OpenAPI document, used to resolve `#/...` references.
   final Map<String, dynamic> document;

@@ -2,7 +2,7 @@ import 'package:hdashboard/core/cache/cache_database.dart';
 
 /// A cached response body and when the server produced it.
 class CachedResponse {
-  const CachedResponse({required this.body, required this.syncedAt});
+  const new({required this.body, required this.syncedAt});
 
   final String body;
   final DateTime syncedAt;
@@ -21,7 +21,7 @@ abstract class ResponseCache {
 
 /// [ResponseCache] backed by drift/SQLite.
 class DriftResponseCache implements ResponseCache {
-  DriftResponseCache(this._db);
+  new(this._db);
 
   final CacheDatabase _db;
 
@@ -33,10 +33,7 @@ class DriftResponseCache implements ResponseCache {
     if (row == null) return null;
     return CachedResponse(
       body: row.body,
-      syncedAt: DateTime.fromMillisecondsSinceEpoch(
-        row.syncedAt,
-        isUtc: true,
-      ),
+      syncedAt: DateTime.fromMillisecondsSinceEpoch(row.syncedAt, isUtc: true),
     );
   }
 

@@ -13,7 +13,7 @@ import 'package:hdashboard/features/server/server_url_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _Adapter implements HttpClientAdapter {
-  _Adapter(this.statusByPath);
+  new(this.statusByPath);
   final Map<String, int> statusByPath;
 
   @override

@@ -72,7 +72,7 @@ abstract class ServerUrlStore {
 
 /// Stored in secure storage too, to avoid another storage dependency.
 class SecureServerUrlStore implements ServerUrlStore {
-  SecureServerUrlStore([FlutterSecureStorage? storage])
+  new([FlutterSecureStorage? storage])
     : _storage = storage ?? const FlutterSecureStorage();
 
   static const _key = 'server_url';
@@ -87,7 +87,7 @@ class SecureServerUrlStore implements ServerUrlStore {
 
 /// In-memory store for tests.
 class MemoryServerUrlStore implements ServerUrlStore {
-  MemoryServerUrlStore([this._url]);
+  new([this._url]);
   String? _url;
 
   @override

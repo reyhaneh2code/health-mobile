@@ -9,6 +9,7 @@ import 'package:hdashboard/core/storage/token_store.dart';
 import 'package:hdashboard/features/notifications/background/local_notifier.dart';
 import 'package:hdashboard/features/notifications/background/notification_checker.dart';
 import 'package:hdashboard/features/notifications/notification_model.dart';
+import 'package:hdashboard/features/notifications/unread_count_controller.dart';
 import 'package:hdashboard/features/server/server_url_controller.dart';
 import 'package:workmanager/workmanager.dart';
 
@@ -110,7 +111,8 @@ Future<void> runBackgroundCheck({
     final checker = NotificationChecker(
       store: seen ?? SecureSeenStore(),
       fetchUnreadCount: () async {
-        final json = await client.get('/api/notifications/unread-count');
+        final res = await client.getConditional(unreadCountPath);
+        final json = res.body;
         if (json is Map && json['count'] is num) {
           return (json['count']! as num).toInt();
         }

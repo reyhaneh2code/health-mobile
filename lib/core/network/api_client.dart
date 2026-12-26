@@ -55,6 +55,36 @@ class ApiClient {
   Future<Object?> get(String path, {Map<String, dynamic>? query}) =>
       _send(() => dio.get<Object?>(path, queryParameters: query));
 
+  /// Conditional `GET` (`If-None-Match`). Returns [ConditionalResponse] with
+  /// `notModified` set on a 304 (no body), else the body and its `ETag`.
+  Future<ConditionalResponse> getConditional(
+    String path, {
+    String? etag,
+    Map<String, dynamic>? query,
+  }) async {
+    try {
+      final res = await dio.get<Object?>(
+        path,
+        queryParameters: query,
+        options: Options(
+          headers: {'If-None-Match': ?etag},
+          validateStatus: (s) =>
+              s != null && ((s >= 200 && s < 300) || s == 304),
+        ),
+      );
+      if (res.statusCode == 304) {
+        return ConditionalResponse(notModified: true, etag: etag);
+      }
+      return ConditionalResponse(
+        notModified: false,
+        body: res.data,
+        etag: res.headers.value('etag'),
+      );
+    } on DioException catch (e) {
+      throw mapDioException(e);
+    }
+  }
+
   /// `POST` returning the decoded body.
   Future<Object?> post(String path, {Object? data}) =>
       _send(() => dio.post<Object?>(path, data: data));
@@ -177,6 +207,18 @@ class ApiClient {
   }
 
   void dispose() => unawaited(_unauthorized.close());
+}
+
+/// Result of [ApiClient.getConditional].
+class ConditionalResponse {
+  const ConditionalResponse({required this.notModified, this.body, this.etag});
+
+  /// The server answered 304: reuse what you have.
+  final bool notModified;
+  final Object? body;
+
+  /// Validator to send back as `If-None-Match` next time.
+  final String? etag;
 }
 
 /// Maps any [DioException] to an [ApiFailure].

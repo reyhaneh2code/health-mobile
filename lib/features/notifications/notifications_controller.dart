@@ -11,6 +11,7 @@ class NotificationsState {
   const NotificationsState({
     this.items = const [],
     this.page = 0,
+    this.cursor,
     this.hasMore = true,
     this.loading = false,
     this.loadingMore = false,
@@ -20,6 +21,9 @@ class NotificationsState {
 
   final List<AppNotification> items;
   final int page;
+
+  /// Last `next_cursor` of the incremental feed; `null` until known.
+  final int? cursor;
   final bool hasMore;
 
   /// First page (or refresh) in flight with nothing to show yet.
@@ -35,6 +39,7 @@ class NotificationsState {
   NotificationsState copyWith({
     List<AppNotification>? items,
     int? page,
+    int? cursor,
     bool? hasMore,
     bool? loading,
     bool? loadingMore,
@@ -44,6 +49,7 @@ class NotificationsState {
   }) => NotificationsState(
     items: items ?? this.items,
     page: page ?? this.page,
+    cursor: cursor ?? this.cursor,
     hasMore: hasMore ?? this.hasMore,
     loading: loading ?? this.loading,
     loadingMore: loadingMore ?? this.loadingMore,
@@ -56,6 +62,10 @@ class NotificationsController extends Notifier<NotificationsState> {
   @override
   NotificationsState build() {
     unawaited(Future.microtask(refresh));
+    // A growing unread count means new rows: pull just those.
+    ref.listen<int>(unreadCountProvider, (prev, next) {
+      if (prev != null && next > prev) unawaited(fetchNew());
+    });
     return const NotificationsState(loading: true);
   }
 
@@ -67,6 +77,46 @@ class NotificationsController extends Notifier<NotificationsState> {
       state = NotificationsState(items: p.items, page: 1, hasMore: p.hasMore);
     } on ApiFailure catch (f) {
       state = state.copyWith(loading: false, error: f);
+    }
+  }
+
+  bool _fetchingNew = false;
+
+  /// Pulls only the notifications that arrived after the newest one on
+  /// screen and prepends them (newest first). The first call starts from the
+  /// newest item's `created_at` (`since`, inclusive; page 1 has no cursor),
+  /// later calls continue from `next_cursor`. Falls back to [refresh] when
+  /// the server asks for a resync. Cheap enough to call when the unread
+  /// count grows.
+  Future<void> fetchNew() async {
+    if (_fetchingNew || state.loading) return;
+    final newest = state.items.isEmpty ? null : state.items.first.createdAt;
+    if (state.cursor == null && newest == null) return refresh();
+    _fetchingNew = true;
+    try {
+      final repo = ref.read(notificationsRepositoryProvider);
+      final fresh = <AppNotification>[];
+      var cursor = state.cursor;
+      for (var i = 0; i < 10; i++) {
+        final p = cursor == null
+            ? await repo.since(newest!)
+            : await repo.after(cursor);
+        if (p.resync) {
+          _fetchingNew = false;
+          await refresh();
+          return;
+        }
+        fresh.addAll(p.items);
+        cursor = p.nextCursor ?? cursor;
+        if (!p.hasMore || cursor == null) break;
+      }
+      final known = state.items.map((e) => e.id).toSet();
+      final add = fresh.where((e) => !known.contains(e.id)).toList().reversed;
+      state = state.copyWith(items: [...add, ...state.items], cursor: cursor);
+    } on ApiFailure {
+      // Keep the list; the next poll tries again.
+    } finally {
+      _fetchingNew = false;
     }
   }
 

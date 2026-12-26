@@ -8,6 +8,7 @@ class Paginated<T> {
     this.nextCursor,
     this.nextSince,
     this.feedHasMore,
+    this.resync = false,
   });
 
   /// Parses the list shapes the API returns:
@@ -44,6 +45,7 @@ class Paginated<T> {
       nextCursor: _int(meta['next_cursor']),
       nextSince: meta['next_since'] as String?,
       feedHasMore: hasMore is bool ? hasMore : null,
+      resync: meta['resync'] == true,
     );
   }
 
@@ -60,6 +62,10 @@ class Paginated<T> {
 
   /// Incremental feed only: the server's `has_more`.
   final bool? feedHasMore;
+
+  /// The server could not replay the cursor (swept rows): the page is a full
+  /// newest-first page 1 and the client must reset its list.
+  final bool resync;
 
   /// The feed's `has_more` when given, else page-number arithmetic.
   bool get hasMore => feedHasMore ?? currentPage < lastPage;

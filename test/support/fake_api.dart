@@ -24,11 +24,21 @@ class RecordedRequest {
 /// Route-table HTTP adapter: `fake.on('GET', '/api/user', body: {...})`.
 /// Unknown routes answer 404. Headers (e.g. Authorization) are recorded.
 class FakeApi implements HttpClientAdapter {
-  final _routes = <String, ({int status, Object? body})>{};
+  final _routes = <String, ({int status, Object? body, String? etag})>{};
   final requests = <RecordedRequest>[];
 
-  void on(String method, String path, {int status = 200, Object? body}) {
-    _routes['${method.toUpperCase()} $path'] = (status: status, body: body);
+  void on(
+    String method,
+    String path, {
+    int status = 200,
+    Object? body,
+    String? etag,
+  }) {
+    _routes['${method.toUpperCase()} $path'] = (
+      status: status,
+      body: body,
+      etag: etag,
+    );
   }
 
   @override
@@ -47,6 +57,10 @@ class FakeApi implements HttpClientAdapter {
       ),
     );
     final route = _routes['${options.method} ${options.path}'];
+    if (route?.etag != null &&
+        options.headers['If-None-Match'] == route!.etag) {
+      return ResponseBody.fromString('', 304);
+    }
     final status = route?.status ?? 404;
     final body = route == null ? {'message': 'Not Found'} : route.body;
     return ResponseBody.fromString(
@@ -54,6 +68,7 @@ class FakeApi implements HttpClientAdapter {
       status,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
+        if (route?.etag != null) 'etag': [route!.etag!],
       },
     );
   }

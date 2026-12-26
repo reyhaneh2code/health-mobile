@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hdashboard/core/network/api_client.dart';
 import 'package:hdashboard/core/network/api_failure.dart';
 import 'package:hdashboard/core/network/providers.dart';
 import 'package:hdashboard/features/auth/auth_controller.dart';
@@ -14,25 +15,43 @@ const unreadPollInterval = Duration(seconds: 60);
 final unreadPollingEnabledProvider = Provider<bool>((ref) => true);
 
 /// Fetches `GET /api/notifications/unread-count` -> `{count}`.
+///
+/// Sends the last `ETag` as `If-None-Match`; a 304 answers with the previous
+/// count and costs no body (B5, #45). The validator is kept in memory only.
 class UnreadCountRepository {
-  UnreadCountRepository(this._read);
+  UnreadCountRepository(this._client);
 
-  final Future<Object?> Function() _read;
+  final ApiClient _client;
+  String? _etag;
+  int? _last;
+
+  /// Forgets the validator (logout / account switch).
+  void reset() {
+    _etag = null;
+    _last = null;
+  }
 
   Future<int> fetch() async {
-    final json = await _read();
+    final res = await _client.getConditional(
+      unreadCountPath,
+      etag: _last == null ? null : _etag,
+    );
+    if (res.notModified && _last != null) return _last!;
+    final json = res.body;
     if (json is Map && json['count'] is num) {
-      return (json['count']! as num).toInt();
+      _last = (json['count']! as num).toInt();
+      _etag = res.etag;
+      return _last!;
     }
     throw const FormatException('unexpected unread-count payload');
   }
 }
 
+const unreadCountPath = '/api/notifications/unread-count';
+
 final unreadCountRepositoryProvider = Provider<UnreadCountRepository>((ref) {
-  final client = ref.watch(apiClientProvider);
-  return UnreadCountRepository(
-    () => client.get('/api/notifications/unread-count'),
-  );
+  ref.watch(authControllerProvider);
+  return UnreadCountRepository(ref.watch(apiClientProvider));
 });
 
 /// Number of unread notifications; 0 until the first answer. Resets when

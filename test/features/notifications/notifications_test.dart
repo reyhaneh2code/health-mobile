@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hdashboard/core/network/providers.dart';
 import 'package:hdashboard/core/storage/token_store.dart';
 import 'package:hdashboard/features/notifications/notification_model.dart';
+import 'package:hdashboard/features/notifications/notifications_controller.dart';
 import 'package:hdashboard/features/notifications/notifications_page.dart';
 import 'package:hdashboard/features/notifications/notifications_repository.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,6 +48,9 @@ ProviderContainer _container(FakeApi api) {
     ],
   );
 }
+
+List<RecordedRequest> _feed(FakeApi api) =>
+    api.requests.where((r) => r.path == '/api/notifications').toList();
 
 void main() {
   test('model parses the fixture', () async {
@@ -136,15 +140,15 @@ void main() {
     addTearDown(c.dispose);
     await tester.pumpWidget(_app(c));
     await tester.pumpAndSettle();
-    expect(api.requests.map((r) => r.query['page']), [1]);
+    expect(_feed(api).map((r) => r.query['page']), [1]);
     await tester.fling(find.byType(ListView), const Offset(0, -3000), 3000);
     await tester.pumpAndSettle();
-    expect(api.requests.map((r) => r.query['page']), [1, 2]);
+    expect(_feed(api).map((r) => r.query['page']), [1, 2]);
     await tester.fling(find.byType(ListView), const Offset(0, -3000), 3000);
     await tester.pumpAndSettle();
     expect(find.text('عنوان 21'), findsOneWidget);
     // No third request: last page reached.
-    expect(api.requests, hasLength(2));
+    expect(_feed(api), hasLength(2));
   });
 
   testWidgets('pull to refresh reloads page one', (tester) async {
@@ -156,7 +160,77 @@ void main() {
     await tester.pumpAndSettle();
     await tester.fling(find.byType(ListView), const Offset(0, 400), 1000);
     await tester.pumpAndSettle();
-    expect(api.requests, hasLength(2));
+    expect(_feed(api), hasLength(2));
+  });
+
+  test('fetchNew prepends rows from the feed without a full reload', () async {
+    final api = FakeApi()
+      ..on('GET', '/api/user', body: {})
+      ..on(
+        'GET',
+        '/api/notifications',
+        body: {
+          'data': [_item(2)],
+          'current_page': 1,
+          'last_page': 1,
+          'total': 1,
+        },
+      );
+    final c = _container(api);
+    addTearDown(c.dispose);
+    c.listen(notificationsControllerProvider, (_, _) {});
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    expect(c.read(notificationsControllerProvider).items, hasLength(1));
+
+    api.on(
+      'GET',
+      '/api/notifications',
+      body: {
+        'data': [_item(2), _item(1, read: false)],
+        'meta': {'next_since': 'x', 'next_cursor': 9, 'has_more': false},
+      },
+    );
+    await c.read(notificationsControllerProvider.notifier).fetchNew();
+    final s = c.read(notificationsControllerProvider);
+    expect(s.items.map((e) => e.id), ['n1', 'n2']);
+    expect(s.cursor, 9);
+    expect(_feed(api).last.query.containsKey('since'), isTrue);
+
+    await c.read(notificationsControllerProvider.notifier).fetchNew();
+    expect(_feed(api).last.query['cursor'], 9);
+  });
+
+  test('a resync answer reloads page 1', () async {
+    final api = FakeApi()
+      ..on('GET', '/api/user', body: {})
+      ..on(
+        'GET',
+        '/api/notifications',
+        body: {
+          'data': [_item(1)],
+          'current_page': 1,
+          'last_page': 1,
+          'total': 1,
+        },
+      );
+    final c = _container(api);
+    addTearDown(c.dispose);
+    c.listen(notificationsControllerProvider, (_, _) {});
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    api.on(
+      'GET',
+      '/api/notifications',
+      body: {
+        'data': [_item(3), _item(1)],
+        'current_page': 1,
+        'last_page': 1,
+        'total': 2,
+        'meta': {'resync': true},
+      },
+    );
+    await c.read(notificationsControllerProvider.notifier).fetchNew();
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    expect(c.read(notificationsControllerProvider).items, hasLength(2));
   });
 }
 

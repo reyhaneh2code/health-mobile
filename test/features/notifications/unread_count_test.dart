@@ -110,4 +110,20 @@ void main() {
     c.read(authControllerProvider.notifier).markSignedOut();
     expect(c.read(unreadCountProvider), 0);
   });
+
+  test('sends If-None-Match and reuses the count on 304', () async {
+    final f = makeFakeClient();
+    f.api.on('GET', _path, body: {'count': 4}, etag: '"abc"');
+    final repo = UnreadCountRepository(f.client);
+    expect(await repo.fetch(), 4);
+    expect(f.api.requests.last.headers['If-None-Match'], isNull);
+    expect(await repo.fetch(), 4);
+    expect(f.api.requests.last.headers['If-None-Match'], '"abc"');
+
+    f.api.on('GET', _path, body: {'count': 5}, etag: '"def"');
+    expect(await repo.fetch(), 5);
+    repo.reset();
+    expect(await repo.fetch(), 5);
+    expect(f.api.requests.last.headers['If-None-Match'], isNull);
+  });
 }

@@ -48,6 +48,8 @@ void main() {
       expect(run(_t(status: 'forwarded'), 9, _all), [
         TicketAction.accept,
         TicketAction.assign,
+        TicketAction.forward,
+        TicketAction.reject,
         TicketAction.edit,
         TicketAction.delete,
       ]);
@@ -82,6 +84,8 @@ void main() {
     test('unassigned ticket: manager may assign', () {
       expect(run(_t(assignee: null), 5, _all), [
         TicketAction.assign,
+        TicketAction.forward,
+        TicketAction.reject,
         TicketAction.edit,
         TicketAction.delete,
       ]);
@@ -201,6 +205,104 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('confirm-action')));
       await tester.pumpAndSettle();
       expect(api.requests.where((r) => r.path.endsWith('/assign')).length, 1);
+    });
+
+    testWidgets('assign picks from /assignees', (tester) async {
+      tester.view.physicalSize = const Size(800, 3000);
+      addTearDown(tester.view.reset);
+      final api = server()
+        ..on(
+          'GET',
+          '/api/tickets/11/assignees',
+          body: {
+            'data': [
+              {'id': 12, 'name': 'علی رضایی'},
+              {'id': 13, 'name': 'سارا کریمی'},
+            ],
+          },
+        )
+        ..on(
+          'POST',
+          '/api/tickets/11/assign',
+          body: {'data': _json(status: 'forwarded', assignee: 13)},
+        );
+      await tester.pumpWidget(app(api));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('action-assign')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('assignee-13')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('assignee-ok')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('confirm-action')));
+      await tester.pumpAndSettle();
+      final post = api.requests.singleWhere((r) => r.path.endsWith('/assign'));
+      expect(post.data, {'assignee_id': 13});
+    });
+
+    testWidgets('reject sends the reason', (tester) async {
+      tester.view.physicalSize = const Size(800, 3000);
+      addTearDown(tester.view.reset);
+      final api = server()
+        ..on(
+          'POST',
+          '/api/tickets/11/reject',
+          body: {
+            'success': true,
+            'data': _json(status: 'rejected'),
+          },
+        );
+      await tester.pumpWidget(app(api));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('action-reject')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('reject-reason')),
+        'تکراری',
+      );
+      await tester.tap(find.byKey(const ValueKey('reject-ok')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('confirm-action')));
+      await tester.pumpAndSettle();
+      final post = api.requests.singleWhere((r) => r.path.endsWith('/reject'));
+      expect(post.data, {'reason': 'تکراری'});
+    });
+
+    testWidgets('forward picks a target unit', (tester) async {
+      tester.view.physicalSize = const Size(800, 3000);
+      addTearDown(tester.view.reset);
+      final api = server()
+        ..on(
+          'GET',
+          '/api/tickets/target-units',
+          body: {
+            'data': [
+              {'id': 5, 'name': 'فناوری اطلاعات'},
+            ],
+          },
+        )
+        ..on(
+          'POST',
+          '/api/tickets/11/forward',
+          body: {
+            'success': true,
+            'data': _json(status: 'forwarded'),
+          },
+        );
+      await tester.pumpWidget(app(api));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('action-forward')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('forward-unit')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('فناوری اطلاعات').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('forward-ok')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('confirm-action')));
+      await tester.pumpAndSettle();
+      final post = api.requests.singleWhere((r) => r.path.endsWith('/forward'));
+      expect(post.data, {'unit_id': 5});
     });
   });
 }

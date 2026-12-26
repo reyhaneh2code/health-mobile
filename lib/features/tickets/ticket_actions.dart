@@ -6,6 +6,7 @@ import 'package:hdashboard/core/capabilities/capabilities_repository.dart';
 import 'package:hdashboard/core/i18n/digits.dart';
 import 'package:hdashboard/core/network/api_failure.dart';
 import 'package:hdashboard/features/profile/profile_page.dart';
+import 'package:hdashboard/features/tickets/new_ticket_page.dart';
 import 'package:hdashboard/features/tickets/ticket_detail_page.dart';
 import 'package:hdashboard/features/tickets/ticket_models.dart';
 import 'package:hdashboard/features/tickets/ticket_repository.dart';
@@ -13,13 +14,12 @@ import 'package:hdashboard/features/tickets/tickets_list_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Workflow actions on one ticket.
-///
-/// "Reject" and "re-forward" exist only on the web (backend B7, #47), so
-/// they are intentionally absent here.
 enum TicketAction {
   accept('پذیرش', Icons.check_circle_outline),
   complete('تکمیل', Icons.task_alt),
-  assign('ارجاع', Icons.person_add_alt),
+  assign('ارجاع به کاربر', Icons.person_add_alt),
+  forward('ارجاع به واحد', Icons.forward_to_inbox_outlined),
+  reject('رد', Icons.block),
   edit('ویرایش', Icons.edit_outlined),
   delete('حذف', Icons.delete_outline);
 
@@ -33,7 +33,7 @@ enum TicketAction {
 ///
 /// - accept: the assignee, from `created`/`forwarded`;
 /// - complete: the assignee, after `accepted`, with `manage_unit_tickets`;
-/// - assign, edit, delete: `manage_unit_tickets`, open tickets only.
+/// - assign, forward, reject, edit, delete: `manage_unit_tickets`, open only.
 ///
 /// The server stays the authority: a 403/422 is shown as-is.
 List<TicketAction> availableTicketActions({
@@ -55,6 +55,8 @@ List<TicketAction> availableTicketActions({
       TicketAction.complete,
     if (manage) ...[
       TicketAction.assign,
+      TicketAction.forward,
+      TicketAction.reject,
       TicketAction.edit,
       TicketAction.delete,
     ],
@@ -73,6 +75,10 @@ const _serverMessages = {
   'Closed tickets cannot be edited.': 'تیکت بسته قابل ویرایش نیست.',
   'Closed tickets cannot be deleted.': 'تیکت بسته قابل حذف نیست.',
   'Ticket no longer exists.': 'این تیکت دیگر وجود ندارد.',
+  'Only open tickets can be rejected.': 'فقط تیکت باز قابل رد است.',
+  'Closed tickets cannot be forwarded.': 'تیکت بسته قابل ارجاع نیست.',
+  'Closed tickets cannot be reassigned.': 'تیکت بسته قابل ارجاع مجدد نیست.',
+  'Unit not accessible.': 'این واحد در دسترس شما نیست.',
   'Assignee is deactivated or does not exist.':
       'کاربر انتخاب‌شده غیرفعال است یا وجود ندارد.',
   'Assignee is not in an accessible unit.':
@@ -198,6 +204,34 @@ class _TicketActionsBarState extends ConsumerState<TicketActionsBar> {
             'تیکت ارجاع شد.',
           );
         }
+      case TicketAction.forward:
+        final target = await showDialog<_ForwardResult>(
+          context: context,
+          builder: (_) => const _ForwardDialog(),
+        );
+        if (target != null &&
+            await _confirm(
+              'ارجاع به واحد',
+              'تیکت به واحد انتخاب‌شده ارجاع شود؟',
+            )) {
+          await _perform(
+            () => repo.forward(id, unitId: target.unitId, note: target.note),
+            'تیکت به واحد ارجاع شد.',
+          );
+        }
+      case TicketAction.reject:
+        final reason = await showDialog<String>(
+          context: context,
+          builder: (_) => const _RejectDialog(),
+        );
+        if (reason != null &&
+            await _confirm(
+              'رد تیکت',
+              'تیکت رد و بسته می‌شود. ادامه می‌دهید؟',
+              danger: true,
+            )) {
+          await _perform(() => repo.reject(id, reason: reason), 'تیکت رد شد.');
+        }
       case TicketAction.edit:
         final edit = await showDialog<_EditResult>(
           context: context,
@@ -252,7 +286,7 @@ final _assigneesProvider = FutureProvider.autoDispose
       try {
         return await ref.watch(ticketRepositoryProvider).assignees(ticketId);
       } on ApiFailure catch (e) {
-        // Until backend B3 (#43) ships: let the user type a user id.
+        // Old server without the endpoint: let the user type a user id.
         if (e.kind == ApiFailureKind.notFound ||
             e.kind == ApiFailureKind.forbidden) {
           return null;
@@ -336,6 +370,135 @@ class _AssignDialogState extends ConsumerState<_AssignDialog> {
         FilledButton(
           key: const ValueKey('assignee-ok'),
           onPressed: id == null ? null : () => Navigator.pop(context, id),
+          child: const Text('ادامه'),
+        ),
+      ],
+    );
+  }
+}
+
+class _ForwardResult {
+  const _ForwardResult(this.unitId, this.note);
+
+  final int unitId;
+  final String? note;
+}
+
+class _ForwardDialog extends ConsumerStatefulWidget {
+  const _ForwardDialog();
+
+  @override
+  ConsumerState<_ForwardDialog> createState() => _ForwardDialogState();
+}
+
+class _ForwardDialogState extends ConsumerState<_ForwardDialog> {
+  final _note = TextEditingController();
+  int? _unit;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final units = ref.watch(targetUnitsProvider);
+    return AlertDialog(
+      title: const Text('ارجاع به واحد'),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: units.when(
+          loading: () => const SizedBox(
+            height: 80,
+            child: Center(child: CircularProgressIndicator()),
+          ),
+          error: (e, _) => Text(ticketActionErrorMessage(e)),
+          data: (list) => SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<int>(
+                  key: const ValueKey('forward-unit'),
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'واحد مقصد'),
+                  initialValue: _unit,
+                  items: [
+                    for (final u in list)
+                      DropdownMenuItem(value: u.id, child: Text(u.name)),
+                  ],
+                  onChanged: (v) => setState(() => _unit = v),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  key: const ValueKey('forward-note'),
+                  controller: _note,
+                  maxLength: 500,
+                  maxLines: 3,
+                  decoration: const InputDecoration(
+                    labelText: 'توضیح (اختیاری)',
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('انصراف'),
+        ),
+        FilledButton(
+          key: const ValueKey('forward-ok'),
+          onPressed: _unit == null
+              ? null
+              : () => Navigator.pop(
+                  context,
+                  _ForwardResult(_unit!, _note.text.trim()),
+                ),
+          child: const Text('ادامه'),
+        ),
+      ],
+    );
+  }
+}
+
+class _RejectDialog extends StatefulWidget {
+  const _RejectDialog();
+
+  @override
+  State<_RejectDialog> createState() => _RejectDialogState();
+}
+
+class _RejectDialogState extends State<_RejectDialog> {
+  final _reason = TextEditingController();
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('رد تیکت'),
+      content: TextField(
+        key: const ValueKey('reject-reason'),
+        controller: _reason,
+        maxLength: 500,
+        maxLines: 3,
+        decoration: const InputDecoration(labelText: 'دلیل (اختیاری)'),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('انصراف'),
+        ),
+        FilledButton(
+          key: const ValueKey('reject-ok'),
+          onPressed: () => Navigator.pop(context, _reason.text.trim()),
           child: const Text('ادامه'),
         ),
       ],

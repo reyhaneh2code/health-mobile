@@ -153,9 +153,32 @@ class TicketRepository {
         ),
       );
 
+  /// `POST /api/tickets/{id}/reject` with an optional `reason` (max 500).
+  Future<TicketDetail> reject(int id, {String? reason}) async => _detail(
+    await _client.post(
+      '/api/tickets/$id/reject',
+      data: {if (reason != null && reason.isNotEmpty) 'reason': reason},
+    ),
+  );
+
+  /// `POST /api/tickets/{id}/forward` to another unit, optional `note`.
+  Future<TicketDetail> forward(
+    int id, {
+    required int unitId,
+    String? note,
+  }) async => _detail(
+    await _client.post(
+      '/api/tickets/$id/forward',
+      data: {
+        'unit_id': unitId,
+        if (note != null && note.isNotEmpty) 'note': note,
+      },
+    ),
+  );
+
   /// Users a ticket may be assigned to: `GET /api/tickets/{id}/assignees`
-  /// (backend B3, #43). Until it ships the call fails with 404/403 and the
-  /// caller falls back to typing a user id.
+  /// (`{data: [{id, name}]}`, no pagination). An old server answers 404/403
+  /// and the caller falls back to typing a user id.
   Future<List<AssigneeOption>> assignees(int id) async {
     final page = await _client.getPage<Map<String, dynamic>>(
       '/api/tickets/$id/assignees',

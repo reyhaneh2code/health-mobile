@@ -60,7 +60,7 @@ void main() {
   testWidgets('renders header, content, timeline and attachments', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.physicalSize = const Size(800, 4500);
     addTearDown(tester.view.reset);
     final api = FakeApi()..on('GET', '/api/tickets/11', body: _detail());
     await tester.pumpWidget(_app(api));

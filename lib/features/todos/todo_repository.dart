@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hdashboard/core/network/api_client.dart';
+import 'package:hdashboard/core/network/api_failure.dart';
 import 'package:hdashboard/core/network/paginated.dart';
 import 'package:hdashboard/core/network/providers.dart';
 import 'package:hdashboard/features/todos/todo_models.dart';
@@ -20,14 +21,31 @@ class TodoRepository {
   Future<List<Todo>> forDay(DateTime day) =>
       _all({'date': _ymd(day)}).then(_sorted);
 
-  /// Todos of one Jalali month.
-  ///
-  /// The API filters by Gregorian `month`+`year`, and a Jalali month spans two
-  /// of those, so this sends one request per Gregorian month it touches and
-  /// keeps only the todos whose local start date is inside the Jalali month.
-  /// Backend B10 (#50) will replace this with a single ranged request.
+  /// Todos of one Jalali month in a single request: `from`/`to` are the
+  /// inclusive Gregorian bounds (backend B10, #50; at most 62 days). A server
+  /// without the range filter answers 422, and then the month is read the old
+  /// way, one request per Gregorian month it touches.
   Future<List<Todo>> forJalaliMonth(int year, int month) async {
     final range = jalaliMonthRange(year, month);
+    try {
+      final all = await _all({
+        'from': _ymd(range.start),
+        'to': _ymd(range.end),
+      });
+      final seen = <int>{};
+      return _sorted([
+        for (final t in all)
+          if (seen.add(t.id)) t,
+      ]);
+    } on ApiFailure catch (e) {
+      if (e.kind != ApiFailureKind.validation) rethrow;
+    }
+    return _legacyMonth(range);
+  }
+
+  Future<List<Todo>> _legacyMonth(
+    ({DateTime start, DateTime end}) range,
+  ) async {
     final months = <(int, int)>{
       (range.start.year, range.start.month),
       (range.end.year, range.end.month),

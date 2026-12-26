@@ -30,9 +30,11 @@ String ticketLoadErrorMessage(Object error) {
   return 'خطای نامشخص رخ داد.';
 }
 
-/// Shown instead of a national code: the API only returns `n_code` for the
-/// author and assignee, so the UI names them by id until backend B8 (#48).
+/// The actor's display name (backend B8, #48); never the national code. Falls
+/// back to the id for an older server or an actor without a person record.
 String ticketUserLabel(UserRef? ref, int? fallbackId) {
+  final name = ref?.name?.trim();
+  if (name != null && name.isNotEmpty) return name;
   final id = ref?.id ?? fallbackId;
   return id == null ? '—' : Digits.toPersian('کاربر #$id');
 }
@@ -248,7 +250,7 @@ class _ActivityTile extends StatelessWidget {
                   Text(a.description!, style: theme.textTheme.bodyMedium),
                 Text(
                   [
-                    if (a.userId != null) ticketUserLabel(null, a.userId),
+                    if (a.userId != null) ticketUserLabel(a.user, a.userId),
                     if (a.createdAt != null)
                       JalaliFormat.dateTime(a.createdAt!),
                   ].join(' · '),

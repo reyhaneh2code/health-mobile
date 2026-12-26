@@ -34,11 +34,17 @@ class TicketFilter {
     this.tab = TicketTab.assigned,
     this.status,
     this.priority,
+    this.search = '',
+    this.unitId,
   });
 
   final TicketTab tab;
   final TicketStatus? status;
   final TicketPriority? priority;
+
+  /// Free text matched by the server against subject and ticket code.
+  final String search;
+  final int? unitId;
 
   TicketFilter copyWith({
     TicketTab? tab,
@@ -46,13 +52,19 @@ class TicketFilter {
     TicketPriority? priority,
     bool clearStatus = false,
     bool clearPriority = false,
+    String? search,
+    int? unitId,
+    bool clearUnit = false,
   }) => TicketFilter(
     tab: tab ?? this.tab,
     status: clearStatus ? null : (status ?? this.status),
     priority: clearPriority ? null : (priority ?? this.priority),
+    search: search ?? this.search,
+    unitId: clearUnit ? null : (unitId ?? this.unitId),
   );
 
-  bool get hasFilters => status != null || priority != null;
+  bool get hasFilters =>
+      status != null || priority != null || search.isNotEmpty || unitId != null;
 }
 
 /// Accumulated pages for the current [TicketFilter].
@@ -135,8 +147,23 @@ class TicketsListController extends Notifier<TicketsListState> {
     state.filter.copyWith(priority: priority, clearPriority: priority == null),
   );
 
-  Future<void> clearFilters() =>
-      _reload(state.filter.copyWith(clearStatus: true, clearPriority: true));
+  Future<void> setSearch(String text) {
+    final t = text.trim();
+    if (t == state.filter.search) return Future.value();
+    return _reload(state.filter.copyWith(search: t));
+  }
+
+  Future<void> setUnit(int? unitId) =>
+      _reload(state.filter.copyWith(unitId: unitId, clearUnit: unitId == null));
+
+  Future<void> clearFilters() => _reload(
+    state.filter.copyWith(
+      clearStatus: true,
+      clearPriority: true,
+      clearUnit: true,
+      search: '',
+    ),
+  );
 
   Future<void> _reload(TicketFilter filter) {
     state = TicketsListState(filter: filter, loading: true);
@@ -160,6 +187,8 @@ class TicketsListController extends Notifier<TicketsListState> {
             status: f.status,
             priority: f.priority,
             assignedToMe: f.tab == TicketTab.assigned,
+            search: f.search,
+            unitId: f.unitId,
           );
       if (gen != _generation) return;
       final known = page == 1 ? <int>{} : state.items.map((e) => e.id).toSet();

@@ -6,6 +6,7 @@ import 'package:hdashboard/core/capabilities/capabilities.dart';
 import 'package:hdashboard/core/capabilities/capabilities_repository.dart';
 import 'package:hdashboard/core/i18n/jalali_format.dart';
 import 'package:hdashboard/core/widgets/state_views.dart';
+import 'package:hdashboard/features/tickets/new_ticket_page.dart';
 import 'package:hdashboard/features/tickets/ticket_models.dart';
 import 'package:hdashboard/features/tickets/tickets_list_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -184,39 +185,135 @@ class _FilterBar extends StatelessWidget {
     final f = state.filter;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Row(
+      child: Column(
         children: [
-          Expanded(
-            child: DropdownButton<TicketStatus?>(
-              key: const ValueKey('filter-status'),
-              isExpanded: true,
-              value: f.status,
-              hint: const Text('همه وضعیت‌ها'),
-              items: [
-                const DropdownMenuItem(child: Text('همه وضعیت‌ها')),
-                for (final s in TicketStatus.values)
-                  DropdownMenuItem(value: s, child: Text(ticketStatusLabel(s))),
-              ],
-              onChanged: (v) => unawaited(controller.setStatus(v)),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: DropdownButton<TicketPriority?>(
-              key: const ValueKey('filter-priority'),
-              isExpanded: true,
-              value: f.priority,
-              hint: const Text('همه اولویت‌ها'),
-              items: [
-                const DropdownMenuItem(child: Text('همه اولویت‌ها')),
-                for (final p in TicketPriority.values)
-                  DropdownMenuItem(value: p, child: Text(p.label)),
-              ],
-              onChanged: (v) => unawaited(controller.setPriority(v)),
-            ),
+          _SearchField(controller: controller),
+          _UnitFilter(state: state, controller: controller),
+          Row(
+            children: [
+              Expanded(
+                child: DropdownButton<TicketStatus?>(
+                  key: const ValueKey('filter-status'),
+                  isExpanded: true,
+                  value: f.status,
+                  hint: const Text('همه وضعیت‌ها'),
+                  items: [
+                    const DropdownMenuItem(child: Text('همه وضعیت‌ها')),
+                    for (final s in TicketStatus.values)
+                      DropdownMenuItem(
+                        value: s,
+                        child: Text(ticketStatusLabel(s)),
+                      ),
+                  ],
+                  onChanged: (v) => unawaited(controller.setStatus(v)),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: DropdownButton<TicketPriority?>(
+                  key: const ValueKey('filter-priority'),
+                  isExpanded: true,
+                  value: f.priority,
+                  hint: const Text('همه اولویت‌ها'),
+                  items: [
+                    const DropdownMenuItem(child: Text('همه اولویت‌ها')),
+                    for (final p in TicketPriority.values)
+                      DropdownMenuItem(value: p, child: Text(p.label)),
+                  ],
+                  onChanged: (v) => unawaited(controller.setPriority(v)),
+                ),
+              ),
+            ],
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Server-side search over subject and ticket code, sent after a short pause.
+class _SearchField extends StatefulWidget {
+  const _SearchField({required this.controller});
+
+  final TicketsListController controller;
+
+  @override
+  State<_SearchField> createState() => _SearchFieldState();
+}
+
+class _SearchFieldState extends State<_SearchField> {
+  final _text = TextEditingController();
+  Timer? _debounce;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _changed(String v) {
+    _debounce?.cancel();
+    _debounce = Timer(
+      const Duration(milliseconds: 400),
+      () => unawaited(widget.controller.setSearch(v)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    key: const ValueKey('ticket-search'),
+    controller: _text,
+    textInputAction: TextInputAction.search,
+    decoration: InputDecoration(
+      hintText: 'جستجوی موضوع یا کد تیکت',
+      prefixIcon: const Icon(Icons.search),
+      suffixIcon: _text.text.isEmpty
+          ? null
+          : IconButton(
+              icon: const Icon(Icons.clear),
+              onPressed: () {
+                _text.clear();
+                _debounce?.cancel();
+                setState(() {});
+                unawaited(widget.controller.setSearch(''));
+              },
+            ),
+    ),
+    onChanged: (v) {
+      setState(() {});
+      _changed(v);
+    },
+    onSubmitted: (v) {
+      _debounce?.cancel();
+      unawaited(widget.controller.setSearch(v));
+    },
+  );
+}
+
+/// Unit filter; hidden while the unit list loads or when it is unavailable.
+class _UnitFilter extends ConsumerWidget {
+  const _UnitFilter({required this.state, required this.controller});
+
+  final TicketsListState state;
+  final TicketsListController controller;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final units = ref.watch(targetUnitsProvider).asData?.value;
+    if (units == null || units.isEmpty) return const SizedBox.shrink();
+    final selected = state.filter.unitId;
+    return DropdownButton<int?>(
+      key: const ValueKey('filter-unit'),
+      isExpanded: true,
+      value: units.any((u) => u.id == selected) ? selected : null,
+      hint: const Text('همه واحدها'),
+      items: [
+        const DropdownMenuItem(child: Text('همه واحدها')),
+        for (final u in units)
+          DropdownMenuItem(value: u.id, child: Text(u.name)),
+      ],
+      onChanged: (v) => unawaited(controller.setUnit(v)),
     );
   }
 }

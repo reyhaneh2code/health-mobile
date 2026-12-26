@@ -49,24 +49,25 @@ void main() {
     expect(r.end, DateTime(2026, 12, 21));
   });
 
-  test('forJalaliMonth merges two requests and filters outside days', () async {
+  test('forJalaliMonth asks once with from/to and keeps server rows', () async {
     final api = FakeApi()
       ..on(
         'GET',
         '/api/todos',
         body: _page([
           _todo(1, DateTime(2026, 11, 25, 9).toIso8601String()),
-          _todo(2, DateTime(2026, 11, 10, 9).toIso8601String()),
           _todo(3, DateTime(2026, 12, 21, 9).toIso8601String()),
-          _todo(4, DateTime(2026, 12, 25, 9).toIso8601String()),
         ]),
       );
     final c = _container(api);
     addTearDown(c.dispose);
     final todos = await c.read(todoRepositoryProvider).forJalaliMonth(1405, 9);
     expect(todos.map((t) => t.id), [1, 3]);
-    final months = api.requests.map((r) => r.query['month']).toSet();
-    expect(months, {11, 12});
+    final reqs = api.requests.where((r) => r.path == '/api/todos').toList();
+    expect(reqs, hasLength(1));
+    expect(reqs.single.query['from'], '2026-11-22');
+    expect(reqs.single.query['to'], '2026-12-21');
+    expect(reqs.single.query['month'], isNull);
   });
 
   testWidgets('day view shows todos, time, unit and status', (tester) async {
@@ -104,7 +105,7 @@ void main() {
 
     await tester.tap(find.text('ماه'));
     await tester.pumpAndSettle();
-    expect(api.requests.last.query['month'], isNotNull);
+    expect(api.requests.last.query['from'], isNotNull);
     expect(find.textContaining('کار'), findsWidgets);
   });
 

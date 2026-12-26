@@ -69,7 +69,12 @@ void main() {
     addTearDown(c.dispose);
     await tester.pumpWidget(_app(c));
     await tester.pumpAndSettle();
-    expect(fake.requests.first.query['assigned_to_me'], 1);
+    expect(
+      fake.requests
+          .firstWhere((r) => r.path == '/api/tickets')
+          .query['assigned_to_me'],
+      1,
+    );
     expect(find.text('TK-1'), findsOneWidget);
     expect(find.text('موضوع 1'), findsOneWidget);
     expect(find.text('فوری'), findsOneWidget);
@@ -113,7 +118,47 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('فوری').last);
     await tester.pumpAndSettle();
-    expect(fake.requests.last.query['priority'], 'urgent');
+    expect(
+      fake.requests
+          .where((r) => r.path == '/api/tickets')
+          .last
+          .query['priority'],
+      'urgent',
+    );
+  });
+
+  testWidgets('search text and unit filter are sent to the server', (
+    tester,
+  ) async {
+    final fake = api()
+      ..on(
+        'GET',
+        '/api/tickets/target-units',
+        body: {
+          'data': [
+            {'id': 3, 'name': 'شبکه الف'},
+            {'id': 4, 'name': 'شبکه ب'},
+          ],
+        },
+      );
+    final c = _container(fake);
+    addTearDown(c.dispose);
+    await tester.pumpWidget(_app(c));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const ValueKey('ticket-search')), 'TK-2');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    final last = fake.requests.where((r) => r.path == '/api/tickets').last;
+    expect(last.query['search'], 'TK-2');
+
+    await tester.tap(find.byKey(const ValueKey('filter-unit')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('شبکه ب').last);
+    await tester.pumpAndSettle();
+    final q = fake.requests.where((r) => r.path == '/api/tickets').last.query;
+    expect(q['unit_id'], 4);
+    expect(q['search'], 'TK-2');
   });
 
   testWidgets('empty state', (tester) async {

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hdashboard/core/network/providers.dart';
 import 'package:hdashboard/core/storage/token_store.dart';
 import 'package:hdashboard/features/tickets/ticket_detail_page.dart';
+import 'package:hdashboard/features/tickets/ticket_models.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fake_api.dart';
@@ -57,6 +58,7 @@ Widget _app(FakeApi api) {
 }
 
 void main() {
+  ticketUserLabelTests();
   testWidgets('renders header, content, timeline and attachments', (
     tester,
   ) async {
@@ -93,5 +95,15 @@ void main() {
   test('formatFileSize', () {
     expect(formatFileSize(500), '۵۰۰ بایت');
     expect(formatFileSize(20480), '۲۰ کیلوبایت');
+  });
+}
+
+void ticketUserLabelTests() {
+  test('ticketUserLabel prefers the name and falls back to the id', () {
+    const named = UserRef(id: 7, nCode: '', name: ' دکتر رضایی ');
+    const unnamed = UserRef(id: 7, nCode: '');
+    expect(ticketUserLabel(named, 7), 'دکتر رضایی');
+    expect(ticketUserLabel(unnamed, 7), 'کاربر #۷');
+    expect(ticketUserLabel(null, null), '—');
   });
 }

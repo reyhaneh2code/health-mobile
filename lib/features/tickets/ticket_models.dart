@@ -251,6 +251,7 @@ class TicketActivity {
     this.description,
     this.userId,
     this.createdAt,
+    this.user,
   });
 
   factory TicketActivity.fromJson(Map<String, dynamic> json) => TicketActivity(
@@ -259,10 +260,14 @@ class TicketActivity {
     description: json['description'] as String?,
     userId: json['user_id'] == null ? null : _int(json['user_id']),
     createdAt: _date(json['created_at']),
+    user: _obj(json['user'], UserRef.fromJson),
   );
 
   final int id;
   final String action;
+
+  /// The actor, when the server embeds it (`TaskActivityResource.user`).
+  final UserRef? user;
   final String? description;
   final int? userId;
   final DateTime? createdAt;

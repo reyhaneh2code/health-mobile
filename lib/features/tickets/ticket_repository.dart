@@ -37,6 +37,8 @@ class TicketRepository {
     TicketStatus? status,
     TicketPriority? priority,
     bool assignedToMe = false,
+    String? search,
+    int? unitId,
   }) => _client.getPage(
     '/api/tickets',
     Ticket.fromJson,
@@ -45,6 +47,8 @@ class TicketRepository {
       'status': ?status?.value,
       'priority': ?priority?.value,
       if (assignedToMe) 'assigned_to_me': 1,
+      if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+      'unit_id': ?unitId,
     },
     cache: true,
   );

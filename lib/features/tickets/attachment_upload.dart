@@ -45,6 +45,27 @@ String? validateAttachment(PickedAttachment f, {required int alreadyAttached}) {
   return null;
 }
 
+/// Persian text for a failed upload (`POST /tickets/{id}/attachments`).
+///
+/// 422 carries either a validation error on `file` or a plain `message`
+/// (ticket closed / five-attachment limit).
+String attachmentFailureText(ApiFailure e) {
+  if (e.statusCode == 405 || e.statusCode == 404) {
+    return 'ارسال پیوست ممکن نیست (تیکت پیدا نشد یا دسترسی ندارید).';
+  }
+  if (e.kind == ApiFailureKind.forbidden) {
+    return 'اجازه افزودن پیوست به این تیکت را ندارید.';
+  }
+  final field = e.fieldError('file');
+  if (field != null) return field;
+  final raw = e.serverMessage ?? '';
+  if (raw.contains('maximum')) {
+    return Digits.toPersian('حداکثر $maxAttachments پیوست مجاز است.');
+  }
+  if (raw.contains('Closed')) return 'تیکت بسته شده و پیوست نمی‌پذیرد.';
+  return e.message;
+}
+
 /// Where files come from. Replaced by a fake in tests.
 abstract class AttachmentPicker {
   /// Takes a photo; null when cancelled.
@@ -192,7 +213,7 @@ class _AttachmentUploaderState extends ConsumerState<AttachmentUploader> {
       if (cancel.isCancelled) {
         _toast('ارسال لغو شد.');
       } else {
-        _toast(_failureText(e));
+        _toast(attachmentFailureText(e));
       }
     } on Object {
       _toast(cancel.isCancelled ? 'ارسال لغو شد.' : 'ارسال پیوست ناموفق بود.');
@@ -208,16 +229,6 @@ class _AttachmentUploaderState extends ConsumerState<AttachmentUploader> {
         ref.invalidate(ticketDetailProvider(widget.ticketId));
       }
     }
-  }
-
-  String _failureText(ApiFailure e) {
-    if (e.kind == ApiFailureKind.notFound || e.statusCode == 405) {
-      return 'ارسال پیوست از موبایل هنوز در سرور فعال نشده است.';
-    }
-    if (e.kind == ApiFailureKind.forbidden) {
-      return 'اجازه افزودن پیوست به این تیکت را ندارید.';
-    }
-    return e.fieldError('file') ?? e.message;
   }
 
   @override

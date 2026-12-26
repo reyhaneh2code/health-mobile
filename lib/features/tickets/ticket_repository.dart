@@ -265,8 +265,8 @@ class TicketRepository {
   }
 
   /// `POST /api/tickets/{id}/attachments` (multipart, field `file`;
-  /// backend B4, #44). Until it ships the server answers 404/405 and the
-  /// caller shows that uploading is not available yet.
+  /// backend B4, #44; response `{success, data: attachment}`, 201). The
+  /// server allows 5 files of 5 MB per ticket and refuses closed tickets (422).
   Future<Attachment> uploadAttachment(
     int ticketId, {
     required String path,

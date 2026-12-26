@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hdashboard/core/network/api_failure.dart';
 import 'package:hdashboard/core/network/providers.dart';
 import 'package:hdashboard/core/storage/token_store.dart';
 import 'package:hdashboard/features/tickets/attachment_upload.dart';
@@ -116,6 +117,50 @@ void main() {
       c.api.requests.single.headers['content-type'].toString(),
       contains('multipart/form-data'),
     );
+  });
+
+  group('attachmentFailureText', () {
+    ApiFailure fail(int code, {String? msg, Map<String, List<String>>? f}) =>
+        ApiFailure(
+          kind: code == 403
+              ? ApiFailureKind.forbidden
+              : ApiFailureKind.validation,
+          message: msg ?? 'x',
+          statusCode: code,
+          serverMessage: msg,
+          fieldErrors: f ?? const {},
+        );
+
+    test('maps the backend 422 messages and statuses', () {
+      expect(
+        attachmentFailureText(
+          fail(
+            422,
+            msg: 'This ticket already has the maximum of 5 attachments.',
+          ),
+        ),
+        contains('حداکثر'),
+      );
+      expect(
+        attachmentFailureText(
+          fail(422, msg: 'Closed tickets cannot be edited.'),
+        ),
+        contains('بسته'),
+      );
+      expect(
+        attachmentFailureText(
+          fail(
+            422,
+            f: {
+              'file': ['فایل بزرگ است'],
+            },
+          ),
+        ),
+        'فایل بزرگ است',
+      );
+      expect(attachmentFailureText(fail(403)), contains('اجازه'));
+      expect(attachmentFailureText(fail(404)), contains('ممکن نیست'));
+    });
   });
 
   testWidgets('open ticket shows the pick buttons; closed one does not', (

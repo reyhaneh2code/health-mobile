@@ -49,6 +49,7 @@ const _cases = <String, (String, String, String)>{
   'ticket_comments': ('GET', '/tickets/{ticket}/comments', '200'),
   'target_units': ('GET', '/tickets/target-units', '200'),
   'ticket_meta': ('GET', '/tickets/meta', '200'),
+  'attachment_upload': ('POST', '/tickets/{ticket}/attachments', '201'),
   'todos_page': ('GET', '/todos', '200'),
   'error_not_found': ('GET', '/tickets/{ticket}', '404'),
   'error_validation': ('GET', '/tickets', '422'),
@@ -163,6 +164,17 @@ void main() {
       expect(d.activities.single.action, 'accepted');
       expect(d.activities.single.userId, 9);
       expect(d.attachments.single.url, startsWith('https://'));
+    });
+
+    test('attachment upload answers {success, data: attachment}', () {
+      final a = Attachment.fromJson(
+        (fixtureMap('attachment_upload')['data'] as Map).cast(),
+      );
+      expect(a.id, 9);
+      expect(a.ticketId, 11);
+      expect(a.fileName, 'p.png');
+      expect(a.createdAt!.isUtc, isTrue);
+      expect(a.url, contains('/attachments/9'));
     });
 
     test('threaded comments', () {
